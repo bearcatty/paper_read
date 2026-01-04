@@ -1,0 +1,53 @@
+{
+  "paper_title": "A Survey on Efficient Inference for Large Language Models",
+  "sections": [
+    {
+      "id": "01",
+      "name": "Abstract",
+      "summary": "The paper provides a comprehensive survey on efficient LLM inference, identifying root causes of inefficiency (model size, quadratic attention, auto-regressive decoding) and organizing solutions into data-level, model-level, and system-level optimizations. It includes comparative experiments and discusses future directions.",
+      "key_terms": ["LLM Inference", "Taxonomy", "Efficiency", "Resource-constrained deployment"]
+    },
+    {
+      "id": "02",
+      "name": "Introduction",
+      "summary": "Introduces the rise of LLMs (GPT, LLaMA, etc.) and the challenges in their deployment due to computational/memory costs. Outlines the survey's hierarchical classification (data, model, system levels) and compares itself with existing surveys, highlighting its inclusion of experimental analysis and practical insights.",
+      "key_terms": ["Latency", "Throughput", "Memory Access Cost", "Model Deployment"]
+    },
+    {
+      "id": "03",
+      "name": "Preliminaries",
+      "summary": "Covers Transformer-style LLM architectures, focusing on self-attention and FFN modules. Explains the two-stage inference process: Prefilling (KV cache generation for input) and Decoding (token-by-token generation). Analyzes efficiency bottlenecks: large model size, quadratic complexity of attention, and memory-heavy auto-regressive decoding.",
+      "key_terms": ["Transformer", "Self-Attention", "Prefilling", "Decoding", "KV Cache", "Memory Bottlenecks"]
+    },
+    {
+      "id": "04",
+      "name": "Taxonomy",
+      "summary": "Classifies efficiency optimization strategies into three levels: Data-level (prompts/outputs), Model-level (structure/compression), and System-level (engine/serving). Each level addresses different aspects of the computational and memory bottlenecks.",
+      "key_terms": ["Hierarchical Classification", "Data-level", "Model-level", "System-level"]
+    },
+    {
+      "id": "05",
+      "name": "Data_Level_Optimization",
+      "summary": "Focuses on Input Compression (Prompt Pruning, Summary, Soft Prompts, RAG) and Output Organization (Skeleton-of-Thought, Parallel Decoding). These methods aim to reduce prompt length or parallelize generation without heavy model training.",
+      "key_terms": ["Prompt Compression", "Skeleton-of-Thought", "RAG", "Parallel Decoding"]
+    },
+    {
+      "id": "06",
+      "name": "Model_Level_Optimization",
+      "summary": "Explores Efficient Structure Design (Mixture-of-Experts for FFN, Multi/Group-Query Attention, SSMs like Mamba) and Model Compression (Post-Training Quantization, Quantization-Aware Training, Pruning, Distillation). These methods often involve training trade-offs to reduce model footprint and latency.",
+      "key_terms": ["MoE", "Quantization (PTQ/QAT)", "MQA/GQA", "SSM", "Mamba", "Pruning"]
+    },
+    {
+      "id": "07",
+      "name": "System_Level_Optimization",
+      "summary": "Details optimizations in Inference Engines (FlashAttention, Speculative Decoding, Offloading) and Serving Systems (Memory Management/vLLM PagedAttention, Continuous Batching, Scheduling). Focuses on hardware utilization and handling multiple requests efficiently.",
+      "key_terms": ["FlashAttention", "Speculative Decoding", "Offloading", "vLLM", "Memory Management", "Continuous Batching"]
+    },
+    {
+      "id": "08",
+      "name": "Conclusions & Future",
+      "summary": "Discusses future directions including beyond-Transformer architectures, better quantization for long contexts, and the need for more effective weight pruning. Emphasizes the integration of multiple techniques for optimal efficiency.",
+      "key_terms": ["Experimental Analysis", "Best Practices", "Future Trends"]
+    }
+  ]
+}

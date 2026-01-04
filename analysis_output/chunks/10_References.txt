@@ -1,0 +1,221 @@
+[246] Y. Fu, P. Bailis, I. Stoica, and H. Zhang, “Breaking the sequential
+dependency of llm inference using lookahead decoding,”
+November 2023. [Online]. Available: https://lmsys.org/blog/
+2023-11-21-lookahead-decoding/
+[247] Y. Li, C. Zhang, and H. Zhang, “Eagle: Lossless acceleration
+of llm decoding by feature extrapolation,” December 2023.
+[Online]. Available: https://sites.google.com/view/eagle-llm
+[248] Z. Sun, A. T. Suresh, J. H. Ro, A. Beirami, H. Jain, and F. Yu,
+“Spectr: Fast speculative decoding via optimal transport,” arXiv
+preprint arXiv:2310.15141, 2023.
+[249] F. Liu, Y. Tang, Z. Liu, Y. Ni, K. Han, and Y. Wang, “Kangaroo: Lossless self-speculative decoding via double early exiting,”
+arXiv preprint arXiv:2404.18911, 2024.
+[250] ggerganov, “Inference of meta’s llama model (and others) in
+pure c/c++,” 2024. [Online]. Available: https://github.com/
+ggerganov/llama.cpp
+[251] Y. Song, Z. Mi, H. Xie, and H. Chen, “Powerinfer: Fast large
+language model serving with a consumer-grade gpu,” arXiv
+preprint arXiv:2312.12456, 2023.
+[252] J. He and J. Zhai, “Fastdecode: High-throughput gpu-efficient
+llm serving using heterogeneous pipelines,” arXiv preprint
+arXiv:2403.11421, 2024.
+[253] K. Hong, G. Dai, J. Xu, Q. Mao, X. Li, J. Liu, K. Chen, Y. Dong,
+and Y. Wang, “Flashdecoding++: Faster large language model
+inference on gpus,” 2024.
+[254] T. Gale, D. Narayanan, C. Young, and M. Zaharia, “Megablocks:
+Efficient sparse training with mixture-of-experts,” in Proceedings
+of Machine Learning and Systems (MLSys), 2023.
+[255] T. Dao, D. Fu, S. Ermon, A. Rudra, and C. Ré, “Flashattention:
+Fast and memory-efficient exact attention with io-awareness,”
+Advances in Neural Information Processing Systems, vol. 35, pp.
+16 344–16 359, 2022.
+
+35
+
+[256] T. Dao, “Flashattention-2: Faster attention with better parallelism
+and work partitioning,” arXiv preprint arXiv:2307.08691, 2023.
+[257] Y. Zhai, C. Jiang, L. Wang, X. Jia, S. Zhang, Z. Chen, X. Liu,
+and Y. Zhu, “Bytetransformer: A high-performance transformer
+boosted for variable-length inputs,” in 2023 IEEE International
+Parallel and Distributed Processing Symposium (IPDPS).
+IEEE,
+2023, pp. 344–355.
+[258] R. Y. Aminabadi, S. Rajbhandari, A. A. Awan, C. Li, D. Li,
+E. Zheng, O. Ruwase, S. Smith, M. Zhang, J. Rasley et al.,
+“Deepspeed-inference: enabling efficient inference of transformer
+models at unprecedented scale,” in SC22: International Conference
+for High Performance Computing, Networking, Storage and Analysis.
+IEEE, 2022, pp. 1–15.
+[259] T. Dao, D. Haziza, F. Massa, and G. Sizov, “Flash-decoding for
+long-context inference,” [Online], 2023, https://crfm.stanford.
+edu/2023/10/12/flashdecoding.html.
+[260] HuggingFace, “Transformers: State-of-the-art machine learning
+for pytorch, tensorflow, and jax.” [Online], 2024, https://github.
+com/huggingface/transformers.
+[261] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M.-A. Lachaux,
+T. Lacroix, B. Rozière, N. Goyal, E. Hambro, F. Azhar et al.,
+“Llama: Open and efficient foundation language models,” arXiv
+preprint arXiv:2302.13971, 2023.
+[262] Z. Du, Y. Qian, X. Liu, M. Ding, J. Qiu, Z. Yang, and J. Tang,
+“Glm: General language model pretraining with autoregressive
+blank infilling,” in Proceedings of the 60th Annual Meeting of the
+Association for Computational Linguistics (Volume 1: Long Papers),
+2022, pp. 320–335.
+[263] Sensetime, “Openppl: A high-performance deep learning inference platform,” [Online], 2023, https://openppl.ai/home.
+[264] NVIDIA, “cublas: Basic linear algebra on nvidia gpus,” [Online],
+2017, https://developer.nvidia.com/cublas.
+[265] ——, “Cutlass: Cuda templates for linear algebra subroutines,”
+[Online], 2017, https://github.com/NVIDIA/cutlass.
+[266] S. Wang, “Fastgemv: High-speed gemv kernels,” [Online], 2023,
+https://github.com/wangsiping97/FastGEMV.
+[267] P. Tillet, H. T. Kung, and D. Cox, “Triton: an intermediate language and compiler for tiled neural network computations,” in
+Proceedings of the 3rd ACM SIGPLAN International Workshop on
+Machine Learning and Programming Languages, 2019, pp. 10–19.
+[268] C. Zhang et al., “Beyond the speculative game: A survey of
+speculative execution in large language models,” arXiv preprint
+arXiv:2404.14897, 2024.
+[269] H. Xia et al., “Unlocking efficiency in large language model
+inference: A comprehensive survey of speculative decoding,”
+arXiv preprint arXiv:2401.07851, 2024.
+[270] M. Stern, N. Shazeer, and J. Uszkoreit, “Blockwise parallel
+decoding for deep autoregressive models,” Advances in Neural
+Information Processing Systems, vol. 31, 2018.
+[271] V. Nair and G. E. Hinton, “Rectified linear units improve restricted boltzmann machines,” in Proceedings of the 27th international conference on machine learning (ICML-10), 2010, pp. 807–814.
+[272] P. Patel, E. Choukse, C. Zhang, Íñigo Goiri, A. Shah, S. Maleki,
+and R. Bianchini, “Splitwise: Efficient generative llm inference
+using phase splitting,” arXiv preprint arXiv:2311.18677, 2023.
+[273] C. Hu, H. Huang, L. Xu, X. Chen, J. Xu, S. Chen, H. Feng,
+C. Wang, S. Wang, Y. Bao, N. Sun, and Y. Shan, “Inference without
+interference: Disaggregate llm inference for mixed downstream
+workloads,” arXiv preprint arXiv:2401.11181, 2024.
+[274] Y. Zhong, S. Liu, J. Chen, J. Hu, Y. Zhu, X. Liu, X. Jin, and
+H. Zhang, “Distserve: Disaggregating prefill and decoding for
+goodput-optimized large language model serving,” arXiv preprint
+arXiv:2401.09670, 2024.
+[275] X. Miao, C. Shi, J. Duan, X. Xi, D. Lin, B. Cui, and Z. Jia, “Spotserve: Serving generative large language models on preemptible
+instances,” arXiv preprint arXiv:2311.15566, 2023.
+[276] B. Lin, T. Peng, C. Zhang, M. Sun, L. Li, H. Zhao, W. Xiao,
+Q. Xu, X. Qiu, S. Li, Z. Ji, Y. Li, and W. Lin, “Infinite-llm: Efficient
+llm service for long context with distattention and distributed
+kvcache,” arXiv preprint arXiv:2401.02669, 2024.
+[277] G.-I. Yu, J. S. Jeong, G.-W. Kim, S. Kim, and B.-G. Chun, “Orca:
+A distributed serving system for transformer-based generative
+models,” in Proceedings of the 16th USENIX Symposium on Operating Systems Design and Implementation, 2022, pp. 521–538.
+[278] ModelTC, “Lightllm,” February 2024. [Online]. Available:
+https://github.com/ModelTC/lightllm/
+
+[279] C. Holmes, M. Tanaka, M. Wyatt, A. A. Awan, J. Rasley, S. Rajbhandari, R. Y. Aminabadi, H. Qin, A. Bakhtiari, L. Kurilenko,
+and Y. He, “Deepspeed-fastgen: High-throughput text generation for llms via mii and deepspeed-inference,” arXiv preprint
+arXiv:2401.08671, 2024.
+[280] B. Wu, Y. Zhong, Z. Zhang, G. Huang, X. Liu, and X. Jin, “Fast
+distributed inference serving for large language models,” arXiv
+preprint arXiv:2305.05920, 2023.
+[281] Y. Sheng, S. Cao, D. Li, B. Zhu, Z. Li, and D. Zhuo, “Fairness in
+serving large language models,” arXiv preprint arXiv:2401.00588,
+2024.
+[282] A. Agrawal, A. Panwar, J. Mohan, N. Kwatra, B. Gulavani,
+and R. Ramjee, “Sarathi: Efficient llm inference by piggybacking
+decodes with chunked prefills,” arXiv preprint arXiv:2308.16369,
+2023.
+[283] A. Agrawal, N. Kedia, A. Panwar, J. Mohan, N. Kwatra, B. S.
+Gulavani, A. Tumanov, , and R. Ramjee, “Taming throughputlatency tradeoff in llm inference with sarathi-serve,” arXiv
+preprint arXiv:2403.02310, 2024.
+[284] Y. Jin, C.-F. Wu, D. Brooks, and G.-Y. Wei, “S3 : Increasing gpu
+utilization during generative inference for higher throughput,”
+arXiv preprint arXiv:2306.06000, 2023.
+[285] Z. Ye, “flashinfer,” March 2024. [Online]. Available: https:
+//github.com/flashinfer-ai/flashinfer
+[286] NVIDIA, “Fastertransformer: About transformer related optimization, including bert, gpt,” [Online], 2017, https://github.
+com/NVIDIA/FasterTransformer.
+[287] H. Oh, K. Kim, J. Kim, S. Kim, J. Lee, D.-s. Chang, and J. Seo,
+“Exegpt: Constraint-aware resource scheduling for llm inference,” in Proceedings of the 29th ACM International Conference on
+Architectural Support for Programming Languages and Operating
+Systems, Volume 2, 2024, pp. 369–384.
+[288] B. Sun, Z. Huang, H. Zhao, W. Xiao, X. Zhang, Y. Li, and
+W. Lin, “Llumnix: Dynamic scheduling for large language model
+serving,” arXiv preprint arXiv:2406.03243, 2024.
+[289] B. Wu, S. Liu, Y. Zhong, P. Sun, X. Liu, and X. Jin, “Loongserve:
+Efficiently serving long-context large language models with elastic sequence parallelism,” arXiv preprint arXiv:2404.09526, 2024.
+[290] B. Li, S. Pandey, H. Fang, Y. Lyv, J. Li, J. Chen, M. Xie, L. Wan,
+H. Liu, and C. Ding, “Ftrans: Energy-efficient acceleration of
+transformers using fpga,” arXiv preprint arXiv:2007.08563, 2020.
+[291] T. J. Ham, Y. Lee, S. H. Seo, S. Kim, H. Choi, S. J. Jun, and J. W. Lee,
+“Elsa: Hardware-software co-design for efficient, lightweight
+self-attention mechanism in neural networks,” in ACM/IEEE 48th
+Annual International Symposium on Computer Architecture, 2021,
+pp. 692–705.
+[292] H. Fan, T. Chau, S. I. Venieris, R. Lee, A. Kouris, W. Luk, N. D.
+Lane, and M. S. Abdelfattah, “Adaptable butterfly accelerator for
+attention-based nns via hardware and algorithm co-design,” in
+IEEE/ACM International Symposium on Microarchitecture, 2022, pp.
+599–615.
+[293] Y. Qin, Y. Wang, D. Deng, Z. Zhao, X. Yang, L. Liu, S. Wei,
+Y. Hu, and S. Yin, “Fact: Ffn-attention co-optimized transformer
+architecture with eager correlation prediction,” in Proceedings of
+the 50th Annual International Symposium on Computer Architecture,
+2023, pp. 1–14.
+[294] H. Chen, J. Zhang, Y. Du, S. Xiang, Z. Yue, N. Zhang, Y. Cai,
+and Z. Zhang, “Understanding the potential of fpga-based spatial
+acceleration for large language model inference,” arXiv preprint
+arXiv:2312.15159, 2023.
+[295] S. Hong, S. Moon, J. Kim, S. Lee, M. Kim, D. Lee, and J.-Y.
+Kim, “Dfx: A low-latency multi-fpga appliance for accelerating
+transformer-based text generation,” in IEEE Hot Chips 34 Symposium, 2022.
+[296] S. Zeng, J. Liu, G. Dai, X. Yang, T. Fu, H. Wang, W. Ma, H. Sun,
+S. Li, Z. Huang et al., “Flightllm: Efficient large language model
+inference with a complete mapping flow on fpga,” arXiv preprint
+arXiv:2401.03868, 2024.
+[297] S. teams, “Sharegpt,” 2023. [Online]. Available: https://sharegpt.
+com/
+[298] J. Xie, Z. Chen, R. Zhang, X. Wan, and G. Li, “Large multimodal
+agents: A survey,” arXiv preprint arXiv:2402.15116, 2024.
+[299] I. Lee, N. Jiang, and T. Berg-Kirkpatrick, “Exploring the relationship between model architecture and in-context learning ability,”
+arXiv preprint arXiv:2310.08049, 2023.
+[300] S. Biderman, H. Schoelkopf, Q. G. Anthony, H. Bradley,
+K. O’Brien, E. Hallahan, M. A. Khan, S. Purohit, U. S. Prashanth,
+
+36
+
+E. Raff et al., “Pythia: A suite for analyzing large language models
+across training and scaling,” in International Conference on Machine
+Learning. PMLR, 2023, pp. 2397–2430.
+[301] J. Bai, S. Bai, Y. Chu, Z. Cui, K. Dang, X. Deng, Y. Fan, W. Ge,
+Y. Han, F. Huang et al., “Qwen technical report,” arXiv preprint
+arXiv:2309.16609, 2023.
+[302] Y. Tang, F. Liu, Y. Ni, Y. Tian, Z. Bai, Y.-Q. Hu, S. Liu, S. Jui,
+K. Han, and Y. Wang, “Rethinking optimization and architecture
+for tiny language models,” arXiv preprint arXiv:2402.02791, 2024.
+[303] Y. Li, S. Bubeck, R. Eldan, A. Del Giorno, S. Gunasekar, and Y. T.
+Lee, “Textbooks are all you need ii: phi-1.5 technical report,”
+arXiv preprint arXiv:2309.05463, 2023.
+[304] S. Gunasekar, Y. Zhang, J. Aneja, C. C. T. Mendes,
+A. Del Giorno, S. Gopi, M. Javaheripi, P. Kauffmann, G. de Rosa,
+O. Saarikivi et al., “Textbooks are all you need,” arXiv preprint
+arXiv:2306.11644, 2023.
+[305] P. Zhang, G. Zeng, T. Wang, and W. Lu, “Tinyllama: An opensource small language model,” arXiv preprint arXiv:2401.02385,
+2024.
+[306] C. Zhang, D. Song, Z. Ye, and Y. Gao, “Towards the law
+of capacity gap in distilling language models,” arXiv preprint
+arXiv:2311.07052, 2023.
+[307] X. Geng and H. Liu, “Openllama: An open reproduction of
+llama,” May 2023. [Online]. Available: https://github.com/
+openlm-research/open llama
+[308] M. Bellagente, J. Tow, D. Mahan, D. Phung, M. Zhuravinskyi,
+R. Adithyan, J. Baicoianu, B. Brooks, N. Cooper, A. Datta
+et al., “Stable lm 2 1.6 b technical report,” arXiv preprint
+arXiv:2402.17834, 2024.
+[309] “Minicpm: Unveiling the potential of end-side large language
+models,” 2024.
+[310] Z. Liu, C. Zhao, F. Iandola, C. Lai, Y. Tian, I. Fedorov, Y. Xiong,
+E. Chang, Y. Shi, R. Krishnamoorthi et al., “Mobilellm: Optimizing sub-billion parameter language models for on-device use
+cases,” arXiv preprint arXiv:2402.14905, 2024.
+[311] M. team, “MLC-LLM,” 2023. [Online]. Available: https:
+//github.com/mlc-ai/mlc-llm
+[312] Y. Yao, J. Duan, K. Xu, Y. Cai, Z. Sun, and Y. Zhang, “A survey on
+large language model (llm) security and privacy: The good, the
+bad, and the ugly,” High-Confidence Computing, p. 100211, 2024.
+[313] Y. Li, H. Wen, W. Wang, X. Li, Y. Yuan, G. Liu, J. Liu, W. Xu,
+X. Wang, Y. Sun et al., “Personal llm agents: Insights and survey about the capability, efficiency and security,” arXiv preprint
+arXiv:2401.05459, 2024.
+
+

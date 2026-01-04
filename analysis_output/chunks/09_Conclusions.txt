@@ -1,0 +1,100 @@
+[212] Y. Zhao, C.-Y. Lin, K. Zhu, Z. Ye, L. Chen, S. Zheng, L. Ceze,
+A. Krishnamurthy, T. Chen, and B. Kasikci, “Atom: Low-bit
+quantization for efficient and accurate llm serving,” arXiv preprint
+arXiv:2310.19102, 2023.
+[213] W. Huang, Y. Liu, H. Qin, Y. Li, S. Zhang, X. Liu, M. Magno, and
+X. Qi, “Billm: Pushing the limit of post-training quantization for
+llms,” 2024.
+[214] S. Li, X. Ning, L. Wang, T. Liu, X. Shi, S. Yan, G. Dai, H. Yang, and
+Y. Wang, “Evaluating quantized large language models,” arXiv
+preprint arXiv:2402.18158, 2024.
+[215] Y. Ma, H. Li, X. Zheng, F. Ling, X. Xiao, R. Wang, S. Wen, F. Chao,
+and R. Ji, “Affinequant: Affine transformation quantization for
+large language models,” in International Conference on Learning
+Representations (ICLR), 2024.
+[216] A. Tseng, J. Chee, Q. Sun, V. Kuleshov, and C. De Sa, “Quip#:
+Even better llm quantization with hadamard incoherence and
+lattice codebooks,” arXiv preprint arXiv:2402.04396, 2024.
+[217] S. Ashkboos, A. Mohtashami, M. L. Croci, B. Li, M. Jaggi, D. Alistarh, T. Hoefler, and J. Hensman, “Quarot: Outlier-free 4-bit
+inference in rotated llms,” arXiv preprint arXiv:2404.00456, 2024.
+[218] Z. Liu, C. Zhao, I. Fedorov, B. Soran, D. Choudhary,
+R. Krishnamoorthi, V. Chandra, Y. Tian, and T. Blankevoort,
+“Spinquant–llm quantization with learned rotations,” arXiv
+preprint arXiv:2405.16406, 2024.
+[219] C. Hooper, S. Kim, H. Mohammadzadeh, M. W. Mahoney, Y. S.
+Shao, K. Keutzer, and A. Gholami, “Kvquant: Towards 10 million
+context length llm inference with kv cache quantization,” arXiv
+preprint arXiv:2401.18079, 2024.
+[220] Z. Liu, J. Yuan, H. Jin, S. Zhong, Z. Xu, V. Braverman, B. Chen,
+and X. Hu, “Kivi: A tuning-free asymmetric 2bit quantization for
+kv cache,” arXiv preprint arXiv:2402.02750, 2024.
+[221] E. Frantar and D. Alistarh, “Optimal brain compression: A framework for accurate post-training quantization and pruning,” in
+Advances in Neural Information Processing Systems, 2022.
+[222] N. Vaidya, F. Oh, and N. Comly, “Optimizing inference on
+large language models with nvidia tensorrt-llm, now publicly available,” [Online], 2023, https://github.com/NVIDIA/
+TensorRT-LLM.
+[223] InternLM, “Lmdeploy,” 2024. [Online]. Available: https://
+github.com/InternLM/lmdeploy
+[224] E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang,
+and W. Chen, “Lora: Low-rank adaptation of large language
+models,” arXiv preprint arXiv:2106.09685, 2021.
+[225] B. Hassibi, D. G. Stork, and G. J. Wolff, “Optimal brain surgeon
+and general network pruning,” in IEEE international conference on
+neural networks. IEEE, 1993, pp. 293–299.
+[226] Y. LeCun, J. Denker, and S. Solla, “Optimal brain damage,”
+Advances in neural information processing systems, vol. 2, 1989.
+[227] D. C. Mocanu, E. Mocanu, P. Stone, P. H. Nguyen, M. Gibescu,
+and A. Liotta, “Scalable training of artificial neural networks
+with adaptive sparse connectivity inspired by network science,”
+Nature communications, vol. 9, no. 1, p. 2383, 2018.
+[228] B. Zoph and Q. Le, “Neural architecture search with reinforcement learning,” in International Conference on Learning Representations, 2016.
+[229] X. Wang, Y. Zheng, Z. Wan, and M. Zhang, “Svd-llm: Truncationaware singular value decomposition for large language model
+compression,” arXiv preprint arXiv:2403.07378, 2024.
+[230] L. Ouyang, J. Wu, X. Jiang, D. Almeida, C. L. Wainwright,
+P. Mishkin, C. Zhang, S. Agarwal, K. Slama, A. Ray et al., “Training language models to follow instructions with human feedback,
+2022,” URL https://arxiv. org/abs/2203.02155, vol. 13, 2022.
+[231] Y. Han, G. Huang, S. Song, L. Yang, H. Wang, and Y. Wang, “Dynamic neural networks: A survey,” IEEE Transactions on Pattern
+Analysis and Machine Intelligence, vol. 44, no. 11, pp. 7436–7456,
+2021.
+
+[232] C. Xu and J. McAuley, “A survey on dynamic neural networks
+for natural language processing,” in Findings of the Association for
+Computational Linguistics: EACL 2023, 2023, pp. 2370–2381.
+[233] X. He, I. Keivanloo, Y. Xu, X. He, B. Zeng, S. Rajagopalan, and
+T. Chilimbi, “Magic pyramid: Accelerating inference with early
+exiting and token pruning,” Image, 2023.
+[234] TogetherAI, “Paving the way to efficient architectures:
+Stripedhyena-7b, open source models offering a glimpse
+into a world beyond transformers,” December 2023. [Online].
+Available: https://www.together.ai/blog/stripedhyena-7b
+[235] A. Jaiswal, Z. Gan, X. Du, B. Zhang, Z. Wang, and Y. Yang,
+“Compressing llms: The truth is rarely pure and never simple,”
+arXiv preprint arXiv:2310.01382, 2023.
+[236] Y. Leviathan, M. Kalman, and Y. Matias, “Fast inference from
+transformers via speculative decoding,” in International Conference on Machine Learning. PMLR, 2023, pp. 19 274–19 286.
+[237] C. Chen, S. Borgeaud, G. Irving, J.-B. Lespiau, L. Sifre, and
+J. Jumper, “Accelerating large language model decoding with
+speculative sampling,” arXiv preprint arXiv:2302.01318, 2023.
+[238] Y. Zhou, K. Lyu, A. S. Rawat, A. K. Menon, A. Rostamizadeh,
+S. Kumar, J.-F. Kagy, and R. Agarwal, “Distillspec: Improving
+speculative decoding via knowledge distillation,” arXiv preprint
+arXiv:2310.08461, 2023.
+[239] J. Zhang, J. Wang, H. Li, L. Shou, K. Chen, G. Chen, and S. Mehrotra, “Draft & verify: Lossless large language model acceleration
+via self-speculative decoding,” arXiv preprint arXiv:2309.08168,
+2023.
+[240] X. Liu, L. Hu, P. Bailis, I. Stoica, Z. Deng, A. Cheung,
+and H. Zhang, “Online speculative decoding,” arXiv preprint
+arXiv:2310.07177, 2023.
+[241] G. Monea, A. Joulin, and E. Grave, “Pass: Parallel speculative
+sampling,” arXiv preprint arXiv:2311.13581, 2023.
+[242] Z. He, Z. Zhong, T. Cai, J. D. Lee, and D. He, “Rest: Retrievalbased speculative decoding,” arXiv preprint arXiv:2311.08252,
+2023.
+[243] X. Miao, G. Oliaro, Z. Zhang, X. Cheng, Z. Wang, R. Y. Y.
+Wong, Z. Chen, D. Arfeen, R. Abhyankar, and Z. Jia, “Specinfer:
+Accelerating generative llm serving with speculative inference
+and token tree verification,” arXiv preprint arXiv:2305.09781, 2023.
+[244] B. Spector and C. Re, “Accelerating llm inference with staged
+speculative decoding,” arXiv preprint arXiv:2308.04623, 2023.
+[245] Z. Chen, X. Yang, J. Lin, C. Sun, J. Huang, and K. C.-C. Chang,
+“Cascade speculative drafting for even faster llm inference,”
+arXiv preprint arXiv:2312.11462, 2023.

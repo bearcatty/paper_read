@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# Node.js
+node_modules/
+reader-app/dist/
+reader-app/.env
+
+# Logs and databases
+*.log
+*.db
+backend.log
+server.log
+
+# Large files
+*.pdf
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+# Brain / Artifacts (if you want to keep them out of the main repo)
+.gemini/

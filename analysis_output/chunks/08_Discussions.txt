@@ -1,0 +1,500 @@
+and initialization of diagonal state space models,” Advances in
+Neural Information Processing Systems, vol. 35, pp. 35 971–35 983,
+2022.
+H. Mehta, A. Gupta, A. Cutkosky, and B. Neyshabur, “Long
+range language modeling via gated state spaces,” in International
+Conference on Learning Representations, 2023.
+D. Y. Fu, T. Dao, K. K. Saab, A. W. Thomas, A. Rudra, and C. Ré,
+“Hungry hungry hippos: Towards language modeling with state
+space models,” arXiv preprint arXiv:2212.14052, 2022.
+R. Hasani, M. Lechner, T.-H. Wang, M. Chahine, A. Amini, and
+D. Rus, “Liquid structural state-space models,” arXiv preprint
+arXiv:2209.12951, 2022.
+J. T. Smith, A. Warrington, and S. W. Linderman, “Simplified state space layers for sequence modeling,” arXiv preprint
+arXiv:2208.04933, 2022.
+J. Pilault, M. Fathi, O. Firat, C. Pal, P.-L. Bacon, and R. Goroshin,
+“Block-state transformers,” Advances in Neural Information Processing Systems, vol. 36, 2024.
+J. Wang, J. N. Yan, A. Gu, and A. M. Rush, “Pretraining without
+attention,” arXiv preprint arXiv:2212.10544, 2022.
+A. Gu and T. Dao, “Mamba: Linear-time sequence modeling with
+selective state spaces,” arXiv preprint arXiv:2312.00752, 2023.
+J. Park, J. Park, Z. Xiong, N. Lee, J. Cho, S. Oymak, K. Lee,
+and D. Papailiopoulos, “Can mamba learn how to learn? a
+comparative study on in-context learning tasks,” arXiv preprint
+arXiv:2402.04248, 2024.
+N. Shazeer, “Fast transformer decoding: One write-head is all
+you need,” arXiv preprint arXiv:1911.02150, 2019.
+J. Ainslie, J. Lee-Thorp, M. de Jong, Y. Zemlyanskiy, F. Lebrón,
+and S. Sanghai, “Gqa: Training generalized multi-query transformer models from multi-head checkpoints,” arXiv preprint
+arXiv:2305.13245, 2023.
+S. Wang, B. Z. Li, M. Khabsa, H. Fang, and H. Ma, “Linformer: Self-attention with linear complexity,” arXiv preprint
+arXiv:2006.04768, 2020.
+
+31
+
+[80]
+
+[81]
+[82]
+[83]
+
+[84]
+
+[85]
+
+[86]
+[87]
+[88]
+
+[89]
+
+[90]
+
+[91]
+
+[92]
+
+[93]
+
+[94]
+[95]
+
+[96]
+
+[97]
+
+[98]
+
+[99]
+
+G. I. Winata, S. Cahyawijaya, Z. Lin, Z. Liu, and P. Fung,
+“Lightweight and efficient end-to-end speech recognition using
+low-rank transformer,” in ICASSP 2020-2020 IEEE International
+Conference on Acoustics, Speech and Signal Processing (ICASSP).
+IEEE, 2020, pp. 6144–6148.
+A. Gupta, Y. Yuan, Y. Zhou, and C. Mendis, “Flurka: Fast fused
+low-rank & kernel attention,” arXiv preprint arXiv:2306.15799,
+2023.
+X. Ma, X. Kong, S. Wang, C. Zhou, J. May, H. Ma, and L. Zettlemoyer, “Luna: Linear unified nested attention,” Advances in Neural Information Processing Systems, vol. 34, pp. 2441–2453, 2021.
+J. Lee, Y. Lee, J. Kim, A. Kosiorek, S. Choi, and Y. W. Teh,
+“Set transformer: A framework for attention-based permutationinvariant neural networks,” in International conference on machine
+learning. PMLR, 2019, pp. 3744–3753.
+A. Katharopoulos, A. Vyas, N. Pappas, and F. Fleuret, “Transformers are rnns: Fast autoregressive transformers with linear
+attention,” in International conference on machine learning. PMLR,
+2020, pp. 5156–5165.
+K. M. Choromanski, V. Likhosherstov, D. Dohan, X. Song,
+A. Gane, T. Sarlos, P. Hawkins, J. Q. Davis, A. Mohiuddin,
+L. Kaiser et al., “Rethinking attention with performers,” in International Conference on Learning Representations, 2020.
+H. Peng, N. Pappas, D. Yogatama, R. Schwartz, N. Smith, and
+L. Kong, “Random feature attention,” in International Conference
+on Learning Representations, 2022.
+P. Kacham, V. Mirrokni, and P. Zhong, “Polysketchformer: Fast
+transformers via sketches for polynomial kernels,” arXiv preprint
+arXiv:2310.01655, 2023.
+W. Fedus, B. Zoph, and N. Shazeer, “Switch transformers: Scaling
+to trillion parameter models with simple and efficient sparsity,”
+The Journal of Machine Learning Research, vol. 23, no. 1, pp. 5232–
+5270, 2022.
+Z. Zhang, Y. Lin, Z. Liu, P. Li, M. Sun, and J. Zhou, “Moefication:
+Transformer feed-forward layers are mixtures of experts,” in
+Findings of the Association for Computational Linguistics: ACL 2022,
+2022, pp. 877–890.
+Z.-F. Gao, P. Liu, W. X. Zhao, Z.-Y. Lu, and J.-R. Wen, “Parameterefficient mixture-of-experts architecture for pre-trained language
+models,” in Proceedings of the 29th International Conference on
+Computational Linguistics, 2022, pp. 3263–3273.
+A. Komatsuzaki, J. Puigcerver, J. Lee-Thorp, C. R. Ruiz,
+B. Mustafa, J. Ainslie, Y. Tay, M. Dehghani, and N. Houlsby,
+“Sparse upcycling: Training mixture-of-experts from dense
+checkpoints,” arXiv preprint arXiv:2212.05055, 2022.
+M. Lewis, S. Bhosale, T. Dettmers, N. Goyal, and L. Zettlemoyer,
+“Base layers: Simplifying training of large, sparse models,” in
+International Conference on Machine Learning. PMLR, 2021, pp.
+6265–6274.
+Y. Zhou, T. Lei, H. Liu, N. Du, Y. Huang, V. Zhao, A. M.
+Dai, Q. V. Le, J. Laudon et al., “Mixture-of-experts with expert
+choice routing,” Advances in Neural Information Processing Systems,
+vol. 35, pp. 7103–7114, 2022.
+B. Zoph, I. Bello, S. Kumar, N. Du, Y. Huang, J. Dean, N. Shazeer,
+and W. Fedus, “St-moe: Designing stable and transferable sparse
+expert models,” arXiv preprint arXiv:2202.08906, 2022.
+D. Dai, L. Dong, S. Ma, B. Zheng, Z. Sui, B. Chang, and F. Wei,
+“Stablemoe: Stable routing strategy for mixture of experts,” in
+Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), 2022, pp. 7085–7095.
+T. Chen, Z. Zhang, A. K. JAISWAL, S. Liu, and Z. Wang, “Sparse
+moe as the new dropout: Scaling dense and self-slimmable
+transformers,” in The Eleventh International Conference on Learning
+Representations, 2022.
+N. Du, Y. Huang, A. M. Dai, S. Tong, D. Lepikhin, Y. Xu,
+M. Krikun, Y. Zhou, A. W. Yu, O. Firat et al., “Glam: Efficient scaling of language models with mixture-of-experts,” in International
+Conference on Machine Learning. PMLR, 2022, pp. 5547–5569.
+N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton,
+and J. Dean, “Outrageously large neural networks: The sparselygated mixture-of-experts layer,” in International Conference on
+Learning Representations, 2016.
+D. Lepikhin, H. Lee, Y. Xu, D. Chen, O. Firat, Y. Huang,
+M. Krikun, N. Shazeer, and Z. Chen, “Gshard: Scaling giant
+models with conditional computation and automatic sharding,”
+arXiv preprint arXiv:2006.16668, 2020.
+
+[100] C. Hwang, W. Cui, Y. Xiong, Z. Yang, Z. Liu, H. Hu, Z. Wang,
+R. Salas, J. Jose, P. Ram et al., “Tutel: Adaptive mixture-of-experts
+at scale,” Proceedings of Machine Learning and Systems, vol. 5, 2023.
+[101] D. P. Bertsekas, “Auction algorithms for network flow problems:
+A tutorial introduction,” Computational optimization and applications, vol. 1, pp. 7–66, 1992.
+[102] Z. Dai, G. Lai, Y. Yang, and Q. Le, “Funnel-transformer: Filtering
+out sequential redundancy for efficient language processing,”
+Advances in neural information processing systems, vol. 33, pp. 4271–
+4282, 2020.
+[103] L. Zhu, B. Liao, Q. Zhang, X. Wang, W. Liu, and X. Wang,
+“Vision mamba: Efficient visual representation learning with
+bidirectional state space model,” arXiv preprint arXiv:2401.09417,
+2024.
+[104] W. Hua, Z. Dai, H. Liu, and Q. Le, “Transformer quality in linear
+time,” in International Conference on Machine Learning. PMLR,
+2022, pp. 9099–9117.
+[105] AI21, “Jamba: Ai21’s groundbreaking ssm-transformer model,”
+March 2024. [Online]. Available: https://www.ai21.com/blog/
+announcing-jamba
+[106] W. He, K. Han, Y. Tang, C. Wang, Y. Yang, T. Guo, and
+Y. Wang, “Densemamba: State space models with dense hidden
+connection for efficient large language models,” arXiv preprint
+arXiv:2403.00818, 2024.
+[107] Q. Anthony, Y. Tokpanov, P. Glorioso, and B. Millidge, “Blackmamba: Mixture of experts for state-space models,” arXiv preprint
+arXiv:2402.01771, 2024.
+[108] M. Pióro, K. Ciebiera, K. Król, J. Ludziejewski, and S. Jaszczur,
+“Moe-mamba: Efficient selective state space models with mixture
+of experts,” arXiv preprint arXiv:2401.04081, 2024.
+[109] S. Zhai, W. Talbott, N. Srivastava, C. Huang, H. Goh, R. Zhang,
+and J. Susskind, “An attention free transformer,” arXiv preprint
+arXiv:2105.14103, 2021.
+[110] T. Schuster, A. Fisch, J. Gupta, M. Dehghani, D. Bahri, V. Tran,
+Y. Tay, and D. Metzler, “Confident adaptive language modeling,”
+Advances in Neural Information Processing Systems, vol. 35, pp.
+17 456–17 472, 2022.
+[111] L. Del Corro, A. Del Giorno, S. Agarwal, B. Yu, A. Awadallah, and
+S. Mukherjee, “Skipdecode: Autoregressive skip decoding with
+batching and caching for efficient llm inference,” arXiv preprint
+arXiv:2307.02628, 2023.
+[112] W. Liu, P. Zhou, Z. Wang, Z. Zhao, H. Deng, and Q. Ju, “Fastbert:
+a self-distilling bert with adaptive inference time,” in Proceedings
+of the 58th Annual Meeting of the Association for Computational
+Linguistics, 2020, pp. 6035–6044.
+[113] J. Kong, J. Wang, L.-C. Yu, and X. Zhang, “Accelerating inference
+for pretrained language models by unified multi-perspective
+early exiting,” in Proceedings of the 29th International Conference
+on Computational Linguistics, 2022, pp. 4677–4686.
+[114] K. Liao, Y. Zhang, X. Ren, Q. Su, X. Sun, and B. He, “A global
+past-future early exit method for accelerating inference of pretrained language models,” in Proceedings of the 2021 Conference
+of the North American Chapter of the Association for Computational
+Linguistics: Human Language Technologies, 2021, pp. 2013–2023.
+[115] J. Xin, R. Tang, J. Lee, Y. Yu, and J. Lin, “Deebert: Dynamic
+early exiting for accelerating bert inference,” in Proceedings of the
+58th Annual Meeting of the Association for Computational Linguistics,
+2020, pp. 2246–2251.
+[116] W. Zhou, C. Xu, T. Ge, J. McAuley, K. Xu, and F. Wei, “Bert loses
+patience: Fast and robust inference with early exit,” Advances in
+Neural Information Processing Systems, vol. 33, pp. 18 330–18 341,
+2020.
+[117] T. Sun, X. Liu, W. Zhu, Z. Geng, L. Wu, Y. He, Y. Ni, G. Xie, X.-J.
+Huang, and X. Qiu, “A simple hash-based early exiting approach
+for language understanding and generation,” in Findings of the
+Association for Computational Linguistics: ACL 2022, 2022, pp. 2409–
+2421.
+[118] Y. Huang, Y. Chen, Z. Yu, and K. McKeown, “In-context learning
+distillation: Transferring few-shot learning ability of pre-trained
+language models,” arXiv preprint arXiv:2212.10670, 2022.
+[119] J. Zhao, W. Zhao, A. Drozdov, B. Rozonoyer, M. A. Sultan,
+J.-Y. Lee, M. Iyyer, and A. McCallum, “Multistage collaborative knowledge distillation from large language models,” arXiv
+preprint arXiv:2311.08640, 2023.
+[120] C.-Y. Hsieh, C.-L. Li, C.-K. Yeh, H. Nakhost, Y. Fujii, A. Ratner,
+R. Krishna, C.-Y. Lee, and T. Pfister, “Distilling step-by-step!
+
+32
+
+outperforming larger language models with less training data
+and smaller model sizes,” arXiv preprint arXiv:2305.02301, 2023.
+[121] L. H. Li, J. Hessel, Y. Yu, X. Ren, K.-W. Chang, and Y. Choi,
+“Symbolic chain-of-thought distillation: Small models can also”
+think” step-by-step,” arXiv preprint arXiv:2306.14050, 2023.
+[122] L. C. Magister, J. Mallinson, J. Adamek, E. Malmi, and A. Severyn, “Teaching small language models to reason,” arXiv preprint
+arXiv:2212.08410, 2022.
+[123] H. Chen, S. Wu, X. Quan, R. Wang, M. Yan, and J. Zhang, “Mcckd: Multi-cot consistent knowledge distillation,” arXiv preprint
+arXiv:2310.14747, 2023.
+[124] N. Ho, L. Schmid, and S.-Y. Yun, “Large language models are
+reasoning teachers,” arXiv preprint arXiv:2212.10071, 2022.
+[125] K. Shridhar, A. Stolfo, and M. Sachan, “Distilling reasoning
+capabilities into smaller language models,” in Findings of the
+Association for Computational Linguistics: ACL 2023, 2023, pp. 7059–
+7073.
+[126] X. Zhu, B. Qi, K. Zhang, X. Long, and B. Zhou, “Pad: Programaided distillation specializes large models in reasoning,” arXiv
+preprint arXiv:2305.13888, 2023.
+[127] P. Wang, Z. Wang, Z. Li, Y. Gao, B. Yin, and X. Ren, “Scott:
+Self-consistent chain-of-thought distillation,” arXiv preprint
+arXiv:2305.01879, 2023.
+[128] Z. Chen, Q. Gao, A. Bosselut, A. Sabharwal, and K. Richardson,
+“Disco: distilling counterfactuals with large language models,”
+in Proceedings of the 61st Annual Meeting of the Association for
+Computational Linguistics (Volume 1: Long Papers), 2023, pp. 5514–
+5528.
+[129] M. Wu, A. Waheed, C. Zhang, M. Abdul-Mageed, and A. F. Aji,
+“Lamini-lm: A diverse herd of distilled models from large-scale
+instructions,” arXiv preprint arXiv:2304.14402, 2023.
+[130] Y. Jiang, C. Chan, M. Chen, and W. Wang, “Lion: Adversarial
+distillation of proprietary large language models,” in Proceedings
+of the 2023 Conference on Empirical Methods in Natural Language
+Processing, 2023, pp. 3134–3154.
+[131] Y. Gu, L. Dong, F. Wei, and M. Huang, “Knowledge distillation
+of large language models,” arXiv preprint arXiv:2306.08543, 2023.
+[132] R. Agarwal, N. Vieillard, P. Stanczyk, S. Ramos, M. Geist, and
+O. Bachem, “Gkd: Generalized knowledge distillation for autoregressive sequence models,” arXiv preprint arXiv:2306.13649,
+2023.
+[133] C. Liang, S. Zuo, Q. Zhang, P. He, W. Chen, and T. Zhao, “Less
+is more: Task-aware layer-wise distillation for language model
+compression,” in International Conference on Machine Learning.
+PMLR, 2023, pp. 20 852–20 867.
+[134] I. Timiryasov and J.-L. Tastet, “Baby llama: knowledge distillation
+from an ensemble of teachers trained on a small dataset with no
+performance penalty,” arXiv preprint arXiv:2308.02019, 2023.
+[135] C. Zhang, Y. Yang, J. Liu, J. Wang, Y. Xian, B. Wang, and D. Song,
+“Lifting the curse of capacity gap in distilling language models,”
+arXiv preprint arXiv:2305.12129, 2023.
+[136] L. Hou, Z. Huang, L. Shang, X. Jiang, X. Chen, and Q. Liu, “Dynabert: Dynamic bert with adaptive width and depth,” Advances
+in Neural Information Processing Systems, vol. 33, pp. 9782–9793,
+2020.
+[137] S. Padmanabhan, Y. Onoe, M. J. Zhang, G. Durrett, and E. Choi,
+“Propagating knowledge updates to lms through distillation,”
+arXiv preprint arXiv:2306.09306, 2023.
+[138] Y. Yin, C. Chen, L. Shang, X. Jiang, X. Chen, and Q. Liu, “Autotinybert: Automatic hyper-parameter optimization for efficient
+pre-trained language models,” arXiv preprint arXiv:2107.13686,
+2021.
+[139] J. Xu, X. Tan, R. Luo, K. Song, J. Li, T. Qin, and T.-Y. Liu, “Nasbert: task-agnostic and adaptive-size bert compression with neural architecture search,” in Proceedings of the 27th ACM SIGKDD
+Conference on Knowledge Discovery & Data Mining, 2021, pp. 1933–
+1943.
+[140] A. Klein, J. Golebiowski, X. Ma, V. Perrone, and C. Archambeau,
+“Structural pruning of large language models via neural architecture search,” 2023.
+[141] M. Javaheripi, G. de Rosa, S. Mukherjee, S. Shah, T. Religa,
+C. C. Teodoro Mendes, S. Bubeck, F. Koushanfar, and D. Dey,
+“Litetransformersearch: Training-free neural architecture search
+for efficient language models,” Advances in Neural Information
+Processing Systems, vol. 35, pp. 24 254–24 267, 2022.
+[142] D. D. Xu, S. Mukherjee, X. Liu, D. Dey, W. Wang, X. Zhang,
+A. Awadallah, and J. Gao, “Few-shot task-agnostic neural archi-
+
+tecture search for distilling large language models,” Advances in
+Neural Information Processing Systems, vol. 35, pp. 28 644–28 656,
+2022.
+[143] A. Kaushal, T. Vaidhya, and I. Rish, “Lord: Low rank decomposition of monolingual code llms for one-shot compression,” arXiv
+preprint arXiv:2309.14021, 2023.
+[144] M. Xu, Y. L. Xu, and D. P. Mandic, “Tensorgpt: Efficient compression of the embedding layer in llms based on the tensor-train
+decomposition,” arXiv preprint arXiv:2307.00526, 2023.
+[145] Y. Li, Y. Yu, Q. Zhang, C. Liang, P. He, W. Chen, and T. Zhao,
+“Losparse: Structured compression of large language models
+based on low-rank and sparse approximation,” arXiv preprint
+arXiv:2306.11222, 2023.
+[146] R. Saha, V. Srivastava, and M. Pilanci, “Matrix compression via
+randomized low rank and low precision factorization,” arXiv
+preprint arXiv:2310.11028, 2023.
+[147] Z. Yao, X. Wu, C. Li, S. Youn, and Y. He, “Zeroquant-v2: Exploring
+post-training quantization in llms from comprehensive study to
+low rank compensation,” arXiv preprint arXiv:2303.08302, 2023.
+[148] R. Chand, Y. Prabhu, and P. Kumar, “Dsformer: Effective compression of text-transformers by dense-sparse weight factorization,” arXiv preprint arXiv:2312.13211, 2023.
+[149] Z. Yuan, Y. Shang, Y. Song, Q. Wu, Y. Yan, and G. Sun, “Asvd:
+Activation-aware singular value decomposition for compressing
+large language models,” arXiv preprint arXiv:2312.05821, 2023.
+[150] R. Child, S. Gray, A. Radford, and I. Sutskever, “Generating long sequences with sparse transformers,” arXiv preprint
+arXiv:1904.10509, 2019.
+[151] G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis, “Efficient
+streaming language models with attention sinks,” arXiv preprint
+arXiv:2309.17453, 2023.
+[152] I. Beltagy, M. E. Peters, and A. Cohan, “Longformer: The longdocument transformer,” arXiv preprint arXiv:2004.05150, 2020.
+[153] M. Zaheer, G. Guruganesh, K. A. Dubey, J. Ainslie, C. Alberti,
+S. Ontanon, P. Pham, A. Ravula, Q. Wang, L. Yang et al., “Big
+bird: Transformers for longer sequences,” Advances in neural
+information processing systems, vol. 33, pp. 17 283–17 297, 2020.
+[154] S. Dai, H. Genc, R. Venkatesan, and B. Khailany, “Efficient transformer inference with statically structured sparse attention,” in
+2023 60th ACM/IEEE Design Automation Conference (DAC). IEEE,
+2023, pp. 1–6.
+[155] Anonymous, “SemSA: Semantic sparse attention is hidden
+in large language models.” 2023. [Online]. Available: https:
+//openreview.net/forum?id=eG9AkHtYYH
+[156] H. Wang, Z. Zhang, and S. Han, “Spatten: Efficient sparse attention architecture with cascade token and head pruning,” in
+2021 IEEE International Symposium on High-Performance Computer
+Architecture (HPCA). IEEE, pp. 97–110.
+[157] L. Ren, Y. Liu, S. Wang, Y. Xu, C. Zhu, and C. Zhai, “Sparse modular activation for efficient sequence modeling,” arXiv preprint
+arXiv:2306.11197, 2023.
+[158] S. Anagnostidis, D. Pavllo, L. Biggio, L. Noci, A. Lucchi,
+and T. Hoffmann, “Dynamic context pruning for efficient
+and interpretable autoregressive transformers,” arXiv preprint
+arXiv:2305.15805, 2023.
+[159] N. Kitaev, Ł. Kaiser, and A. Levskaya, “Reformer: The efficient
+transformer,” arXiv preprint arXiv:2001.04451, 2020.
+[160] M. Pagliardini, D. Paliotta, M. Jaggi, and F. Fleuret, “Faster causal
+attention over large sequences through sparse flash attention,”
+arXiv preprint arXiv:2306.01160, 2023.
+[161] A. Roy, M. Saffar, A. Vaswani, and D. Grangier, “Efficient contentbased sparse attention with routing transformers,” Transactions of
+the Association for Computational Linguistics, vol. 9, pp. 53–68, 2021.
+[162] Y. Tay, D. Bahri, L. Yang, D. Metzler, and D.-C. Juan, “Sparse
+sinkhorn attention,” in International Conference on Machine Learning. PMLR, 2020, pp. 9438–9447.
+[163] Z. Zhang, Y. Sheng, T. Zhou, T. Chen, L. Zheng, R. Cai, Z. Song,
+Y. Tian, C. Ré, C. Barrett et al., “H2o: Heavy-hitter oracle for
+efficient generative inference of large language models,” Advances
+in Neural Information Processing Systems, vol. 36, 2024.
+[164] A. Feng, I. Li, Y. Jiang, and R. Ying, “Diffuser: efficient transformers with multi-hop attention diffusion for long sequences,” in
+Proceedings of the AAAI Conference on Artificial Intelligence, vol. 37,
+no. 11, 2023, pp. 12 772–12 780.
+[165] E. Frantar and D. Alistarh, “Sparsegpt: Massive language models
+can be accurately pruned in one-shot,” 2023.
+
+33
+
+[166] M. Sun, Z. Liu, A. Bair, and J. Z. Kolter, “A simple and effective
+pruning approach for large language models,” arXiv preprint
+arXiv:2306.11695, 2023.
+[167] H. Shao, B. Liu, and Y. Qian, “One-shot sensitivity-aware mixed
+sparsity pruning for large language models,” arXiv preprint
+arXiv:2310.09499, 2023.
+[168] A. Syed, P. H. Guo, and V. Sundarapandiyan, “Prune and tune:
+Improving efficient pruning techniques for massive language
+models,” 2023.
+[169] X. Wei, Y. Zhang, Y. Li, X. Zhang, R. Gong, J. Guo, and X. Liu,
+“Outlier suppression+: Accurate quantization of large language
+models by equivalent and optimal shifting and scaling,” arXiv
+preprint arXiv:2304.09145, 2023.
+[170] P. Xu, W. Shao, M. Chen, S. Tang, K. Zhang, P. Gao, F. An,
+Y. Qiao, and P. Luo, “Besa: Pruning large language models with
+blockwise parameter-efficient sparsity allocation,” in The Twelfth
+International Conference on Learning Representations, 2023.
+[171] E. Kurtic, D. Campos, T. Nguyen, E. Frantar, M. Kurtz, B. Fineran,
+M. Goin, and D. Alistarh, “The optimal bert surgeon: Scalable
+and accurate second-order pruning for large language models,”
+in Proceedings of the 2022 Conference on Empirical Methods in Natural
+Language Processing, 2022, pp. 4163–4181.
+[172] W. Kwon, S. Kim, M. W. Mahoney, J. Hassoun, K. Keutzer,
+and A. Gholami, “A fast post-training pruning framework for
+transformers,” Advances in Neural Information Processing Systems,
+vol. 35, pp. 24 101–24 116, 2022.
+[173] Y. Zhang, H. Bai, H. Lin, J. Zhao, L. Hou, and C. V. Cannistraci,
+“An efficient plug-and-play post-training pruning strategy in
+large language models,” 2023.
+[174] X. Ma, G. Fang, and X. Wang, “Llm-pruner: On the structural
+pruning of large language models,” Advances in neural information
+processing systems, vol. 36, 2024.
+[175] M. Xia, T. Gao, Z. Zeng, and D. Chen, “Sheared llama: Accelerating language model pre-training via structured pruning,” arXiv
+preprint arXiv:2310.06694, 2023.
+[176] E. Kurtić, E. Frantar, and D. Alistarh, “Ziplm: Inference-aware
+structured pruning of language models,” Advances in Neural
+Information Processing Systems, vol. 36, 2024.
+[177] M. Zhang, H. Chen, C. Shen, Z. Yang, L. Ou, X. Yu, and
+B. Zhuang, “Loraprune: Pruning meets low-rank parameterefficient fine-tuning,” 2023.
+[178] T. Chen, T. Ding, B. Yadav, I. Zharkov, and L. Liang, “Lorashear:
+Efficient large language model structured pruning and knowledge recovery,” arXiv preprint arXiv:2310.18356, 2023.
+[179] S. Ashkboos, M. L. Croci, M. G. d. Nascimento, T. Hoefler,
+and J. Hensman, “Slicegpt: Compress large language models
+by deleting rows and columns,” arXiv preprint arXiv:2401.15024,
+2024.
+[180] Q. Zhang, S. Zuo, C. Liang, A. Bukharin, P. He, W. Chen,
+and T. Zhao, “Platon: Pruning large transformer models with
+upper confidence bound of weight importance,” in International
+Conference on Machine Learning. PMLR, 2022, pp. 26 809–26 823.
+[181] M. Xia, Z. Zhong, and D. Chen, “Structured pruning learns
+compact and accurate models,” in Proceedings of the 60th Annual
+Meeting of the Association for Computational Linguistics (Volume 1:
+Long Papers), 2022, pp. 1513–1528.
+[182] C. Tao, L. Hou, H. Bai, J. Wei, X. Jiang, Q. Liu, P. Luo, and
+N. Wong, “Structured pruning for efficient generative pre-trained
+language models,” in Findings of the Association for Computational
+Linguistics: ACL 2023, 2023, pp. 10 880–10 895.
+[183] X. Lu, Q. Liu, Y. Xu, A. Zhou, S. Huang, B. Zhang, J. Yan, and
+H. Li, “Not all experts are equal: Efficient expert pruning and
+skipping for mixture-of-experts large language models,” arXiv
+preprint arXiv:2402.14800, 2024.
+[184] A. Muzio, A. Sun, and C. He, “Seer-moe: Sparse expert efficiency
+through regularization for mixture-of-experts,” arXiv preprint
+arXiv:2404.05089, 2024.
+[185] P. Dong, L. Li, Z. Tang, X. Liu, X. Pan, Q. Wang, and X. Chu,
+“Pruner-zero: Evolving symbolic pruning metric from scratch for
+large language models,” in International Conference on Machine
+Learning (ICML), 2024.
+[186] Y. Zhang, L. Zhao, M. Lin, S. Yunyun, Y. Yao, X. Han, J. Tanner,
+S. Liu, and R. Ji, “Dynamic sparse no training: Training-free finetuning for sparse llms,” in International Conference on Learning
+Representations (ICLR), 2024.
+
+[187] S.-y. Liu, Z. Liu, X. Huang, P. Dong, and K.-T. Cheng, “Llm-fp4: 4bit floating-point quantized transformers,” in The 2023 Conference
+on Empirical Methods in Natural Language Processing, 2023.
+[188] L. Li, Q. Li, B. Zhang, and X. Chu, “Norm tweaking: Highperformance low-bit quantization of large language models,”
+arXiv preprint arXiv:2309.02784, 2023.
+[189] T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer,
+“Qlora: Efficient finetuning of quantized llms,” Advances in Neural Information Processing Systems, vol. 36, 2024.
+[190] Y. Xu, L. Xie, X. Gu, X. Chen, H. Chang, H. Zhang, Z. Chen,
+X. Zhang, and Q. Tian, “Qa-lora: Quantization-aware lowrank adaptation of large language models,” arXiv preprint
+arXiv:2309.14717, 2023.
+[191] Y. Li, Y. Yu, C. Liang, P. He, N. Karampatziakis, W. Chen, and
+T. Zhao, “Loftq: Lora-fine-tuning-aware quantization for large
+language models,” arXiv preprint arXiv:2310.08659, 2023.
+[192] E. Frantar, S. Ashkboos, T. Hoefler, and D. Alistarh, “Gptq:
+Accurate post-training quantization for generative pre-trained
+transformers,” arXiv preprint arXiv:2210.17323, 2022.
+[193] G. Park, M. Kim, S. Lee, J. Kim, B. Kwon, S. J. Kwon, B. Kim,
+Y. Lee, D. Lee et al., “Lut-gemm: Quantized matrix multiplication
+based on luts for efficient inference in large-scale generative language models,” in The Twelfth International Conference on Learning
+Representations, 2023.
+[194] J. Lin, J. Tang, H. Tang, S. Yang, X. Dang, and S. Han, “Awq:
+Activation-aware weight quantization for llm compression and
+acceleration,” arXiv preprint arXiv:2306.00978, 2023.
+[195] C. Lee, J. Jin, T. Kim, H. Kim, and E. Park, “Owq: Lessons learned
+from activation outliers for weight quantization in large language
+models,” arXiv preprint arXiv:2306.02272, 2023.
+[196] T. Dettmers, R. Svirschevski, V. Egiazarian, D. Kuznedelev,
+E. Frantar, S. Ashkboos, A. Borzunov, T. Hoefler, and D. Alistarh,
+“Spqr: A sparse-quantized representation for near-lossless llm
+weight compression,” arXiv preprint arXiv:2306.03078, 2023.
+[197] S. Kim, C. Hooper, A. Gholami, Z. Dong, X. Li, S. Shen, M. W.
+Mahoney, and K. Keutzer, “Squeezellm: Dense-and-sparse quantization,” arXiv preprint arXiv:2306.07629, 2023.
+[198] J. Chee, Y. Cai, V. Kuleshov, and C. De Sa, “Quip: 2-bit quantization of large language models with guarantees,” in Thirty-seventh
+Conference on Neural Information Processing Systems, 2023.
+[199] Y. J. Kim, R. Henry, R. Fahim, and H. H. Awadalla, “Finequant:
+Unlocking efficiency with fine-grained weight-only quantization
+for llms,” arXiv preprint arXiv:2308.09723, 2023.
+[200] K. Behdin, A. Acharya, A. Gupta, S. Keerthi, and R. Mazumder,
+“Quantease: Optimization-based quantization for language
+models–an efficient and intuitive algorithm,” arXiv preprint
+arXiv:2309.01885, 2023.
+[201] S. Li, X. Ning, K. Hong, T. Liu, L. Wang, X. Li, K. Zhong, G. Dai,
+H. Yang, and Y. Wang, “Llm-mq: Mixed-precision quantization
+for efficient llm deployment,” 2023.
+[202] Z. Yao, R. Y. Aminabadi, M. Zhang, X. Wu, C. Li, and Y. He,
+“Zeroquant: Efficient and affordable post-training quantization
+for large-scale transformers,” in Advances in Neural Information
+Processing Systems, 2022.
+[203] Y. Sheng, L. Zheng, B. Yuan, Z. Li, M. Ryabinin, B. Chen, P. Liang,
+C. Re, I. Stoica, and C. Zhang, “Flexgen: High-throughput generative inference of large language models with a single gpu,”
+2023.
+[204] T. Dettmers, M. Lewis, Y. Belkada, and L. Zettlemoyer, “Llm. int8
+(): 8-bit matrix multiplication for transformers at scale,” arXiv
+preprint arXiv:2208.07339, 2022.
+[205] G. Xiao, J. Lin, M. Seznec, H. Wu, J. Demouth, and S. Han,
+“Smoothquant: Accurate and efficient post-training quantization
+for large language models,” in International Conference on Machine
+Learning. PMLR, 2023, pp. 38 087–38 099.
+[206] Z. Yao, X. Wu, C. Li, S. Youn, and Y. He, “Zeroquant-v2: Exploring
+post-training quantization in llms from comprehensive study to
+low rank compensation,” arXiv preprint arXiv:2303.08302, 2023.
+[207] Z. Yuan, L. Niu, J. Liu, W. Liu, X. Wang, Y. Shang, G. Sun, Q. Wu,
+J. Wu, and B. Wu, “Rptq: Reorder-based post-training quantization for large language models,” arXiv preprint arXiv:2304.01089,
+2023.
+[208] C. Guo, J. Tang, W. Hu, J. Leng, C. Zhang, F. Yang, Y. Liu,
+M. Guo, and Y. Zhu, “Olive: Accelerating large language models
+via hardware-friendly outlier-victim pair quantization,” in Proceedings of the 50th Annual International Symposium on Computer
+Architecture, 2023, pp. 1–15.
+
+34
+
+[209] X. Wu, Z. Yao, and Y. He, “Zeroquant-fp: A leap forward in llms
+post-training w4a8 quantization using floating-point formats,”
+arXiv preprint arXiv:2307.09782, 2023.
+[210] W. Shao, M. Chen, Z. Zhang, P. Xu, L. Zhao, Z. Li, K. Zhang,
+P. Gao, Y. Qiao, and P. Luo, “Omniquant: Omnidirectionally
+calibrated quantization for large language models,” in The Twelfth
+International Conference on Learning Representations, 2023.
+[211] J. Liu, R. Gong, X. Wei, Z. Dong, J. Cai, and B. Zhuang, “Qllm:
+Accurate and efficient low-bitwidth quantization for large language models,” in The Twelfth International Conference on Learning
+Representations, 2023.

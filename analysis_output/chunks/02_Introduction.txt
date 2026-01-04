@@ -1,0 +1,156 @@
+I NTRODUCTION
+
+Large Language Models (LLMs) have garnered substantial
+attention from both academia and industry in recent years.
+The field of LLMs has experienced notable growth and significant achievements. Numerous open-source LLMs have
+emerged, including the GPT-series (GPT-1 [1], GPT-2 [2],
+and GPT-3 [3]), OPT [4], LLaMA-series (LLaMA [5], LLaMA
+2 [5], Baichuan 2 [6], Vicuna [7], LongChat [8]), BLOOM [9],
+FALCON [10], GLM [11], and Mistral [12], which are used
+for both academic research and commercial purposes. The
+success of LLMs stems from their robust capability in handling diverse tasks such as neural language understanding
+•
+
+Higher Latency
+
+Z. Zhou, K. Hong, T. Fu, S. Li, L. Wang are with Infinigence-AI and the
+Department of Electronic Engineering, Tsinghua University, China.
+E-mail: zhouzx21@mails.tsinghua.edu.cn (Z. Zhou)
+X. Ning, Y. Lou, H. Yang, Y. Wang are with the Department of Electronic
+Engineering, Tsinghua University, China.
+E-mail: foxdoraame@gmail.com (X. Ning), yu-wang@tsinghua.edu.cn (Y.
+Wang)
+J. Xu, G. Dai are with Infinigence-AI and the Department of Electronic
+Engineering, Shanghai Jiaotong University, China.
+E-mail: daiguohao@sjtu.edu.cn (G. Dai)
+X.-P. Zhang, Y. Dong are with Tsinghua Shenzhen International Graduate
+School.
+E-mail: xpzhang@ieee.org (X.-P. Zhang), dongyuhan@sz.tsinghua.edu.cn
+(Y. Dong)
+Z. Yuan, S. Yan are with Infinigence-AI.
+X. Li is with Peking University.
+Corresponding authors: Yu Wang, Xuefei Ning, Guohao Dai.
+*Equal contribution.
+
+Fig. 1. The challenges of LLM deployment.
+
+However, the deployment of LLMs is not always going
+smoothly. As shown in Fig. 1, LLMs typically demand
+higher computational cost, memory access cost and memory
+usage in their inference process (we will analyse the root
+causes in the Sec. 2.3), which deteriorates the efficiency
+indicators (e.g., latency, throughput, power consumption
+and storage) in the resource-constrained scenarios. This
+poses challenges for the application of LLMs in both edge
+and cloud scenarios. For example, the immense storage requirements render the deployment of a 70-billion-parameter
+model impractical on personal laptops for tasks such as
+development assistance. Additionally, the low throughput
+would result in significant costs if LLMs are used for every
+search engine request, leading to a considerable reduction
+in the profits of the search engine.
+Fortunately, a substantial array of techniques has been
+proposed to enable efficient inference for LLMs. To gain
+a comprehensive understanding of existing studies and
+inspire further research, this survey employs a hierarchical
+classification and systematic summarization of the current
+landscape of efficient LLM inference. Specifically, we categorize relevant studies into three levels: data-level optimization, model-level optimization, and system-level optimization (refer to Sec. 3 for elaboration). Moreover, we
+conduct experimental analyses on representative methods
+
+2
+
+within critical sub-fields to consolidate knowledge, offer
+practical recommendations, and provide guidance for future
+research endeavors.
+TABLE 1
+Comparison of existing surveys.
+
+Optimization Levels
+Survey
+[17], [18], [19]
+[20]
+[21]
+[22]
+[23], [24]
+Ours
+
+Data-level
+
+✓
+✓
+✓
+
+Model-level
+✓
+✓
+✓
+✓
+✓
+✓
+
+System-level
+
+Experimental
+Analysis
+✓
+
+✓
+✓
+✓
+
+✓
+
+Currently, several surveys [17], [18], [19], [20], [21], [22],
+[23] have been conducted in the field of efficient LLMs.
+These surveys primarily focus on different aspects of LLM
+efficiency but offer opportunities for further improvement.
+Zhu et al. [17], Park et al. [18], Wang et al. [19] and Tang
+et al. [20] concentrate on model compression techniques
+within model-level optimization. Ding et al. [21] center
+on efficiency research considering both data and model
+architecture perspectives. Miao et al. [22] approach efficient
+LLM inference from a machine learning system (MLSys) research perspective. In contrast, our survey provides a more
+comprehensive research scope, addressing optimization at
+three levels: data-level, model-level, and system-level, with
+the inclusion of recent advancements. While Wan et al. [23]
+and Xu et al. [24] also deliver comprehensive review of
+efficient LLM research, our work extends by incorporating
+comparative experiments and offering practical insights and
+recommendations based on experimental analyses in several critical sub-fields like model quantization and serving
+systems. A comparison of these surveys is summarized in
+Table 1.
+The remainder of this survey is organized as follows:
+Sec. 2 introduces the basic concept and knowledge about
+LLMs and presents a detailed analysis of the efficiency
+bottlenecks during the inference process of LLMs. Sec. 3
+demonstrates our taxonomy. Sec. 4 to Sec. 6 respectively
+present and discuss studies on efficiency optimization at
+three distinct levels. Sec. 7 offers broader discussions for
+several key application scenarios. Sec. 8 concludes the key
+contributions provided by this survey.
+
+architecture is composed of several stacked Transformer
+blocks. Typically, a Transformer block consists of a MultiHead Self-Attention (MHSA) block, a Feed Forward Network (FFN), and a LayerNorm (LN) operation. For each
+block, it receives the output features of the previous one
+as the input, and passes the features through each submodule to obtain the output. Specially, before the first block,
+a tokenizer is used to convert the original input sentence
+into a sequence of tokens, and a following embedding layer
+serves to convert the tokens into the input features. Then,
+the additional position embeddings are added into the input
+features to encode the sequential order of each input token.
+The core concept of the Transformer architecture is the
+self-attention mechanism, which is adopted in the MHSA
+block. Specifically, denoted the input features as X =
+[x1 , x2 , ..., xn ], the MHSA block applies linear projection to
+them and obtains a set of queries Q, keys K and values V as
+Eq. 1:
+
+Qi = XW Qi , Ki = XW Ki , Vi = XW Vi ,
+
+where W Qi , W Ki and W Vi are the projection matrices
+corresponding to the i-th attention head. Then the selfattention operation is applied to each tuple of (Qi , Ki , Vi )
+and get the feature of the i-th attention head Zi as Eq. 2:
+
+Qi K T
+Zi = Attention(Qi , Ki , Vi ) = Softmax( √ i )Vi ,
+dk
+

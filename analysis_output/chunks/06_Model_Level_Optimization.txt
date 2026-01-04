@@ -1,0 +1,1721 @@
+In this section, we categorize model-level optimization
+techniques based on the additional training overhead they
+require. The first category involves designing more efficient
+model structures (referred to as efficient structure design).
+Models developed using this approach typically require
+training from scratch. The second category focuses on compressing pre-trained models (referred to as model compression). Compressed models in this category generally require
+only minimal fine-tuning to restore their performance.
+5.1
+
+Efficient Structure Design
+
+Currently, state-of-the-art LLMs commonly employ the
+Transformer architecture, as discussed in Section 2.1. However, the key components of Transformer-based LLMs, including the Feed Forward Network (FFN) and attention
+operation, present efficiency challenges during inference.
+We identify the causes as follows:
+• The FFN contributes a substantial portion of the model
+parameters in Transformer-based LLMs, resulting in
+significant memory access cost and memory usage,
+particularly during the decoding stage. For instance, the
+FFN module accounts for 63.01% of the parameters in
+the LLaMA-7B model and 71.69% in the LLaMA-70B
+model.
+• The attention operation demonstrates quadratic complexity in the input length, leading to substantial computational cost and memory usage, especially when
+dealing with longer input contexts.
+To tackle these efficiency challenges, several studies have
+concentrated on developing more efficient model structures.
+We categorize these studies into three groups (as depicted in
+Fig. 7): efficient FFN design, efficient attention design, and
+Transformer alternates.
+
+8
+
+Efficient FFN Design
+
+Switch Transformers [88], MoEfication [89], MPOE [90], Sparse Upcycling [91], BASE [92], Expert Choice [93], SE-MoE [94], StableMoE [95], SMoEDropout [96], GLaM [97], Mixtral 8x7B [12]
+Kernel-based
+Attention
+
+Linear Transformer [84],
+Performers [85], RFA [86],
+PolySketchFormer [87]
+
+Low-Rank
+Attention
+
+Linformer [79], LRT [80],
+FLuRKA [81],Luna [82],
+Set Transformer [83]
+
+Low-Complexity Attention
+Efficient
+Structure
+Design
+
+Efficient Attention Design
+
+Multi/GroupQuery Attention
+
+MQA [77], GQA [78]
+
+SSM
+
+HiPPO [64], LSSL [65], S4 [66], DSS [67],
+S4D [68], GSS [69], H3 [70], Liquid S4 [71],
+S5 [72], BST [73], BiGS [74], Mamba [75],
+MambaFormer [76]
+
+Others
+
+SGConv [59], CKConv [60], Hyena [61],
+RWKV [62], RetNet [63]
+
+Transformer Alternates
+
+Fig. 7. Taxonomy of the efficient structure design for Large Language Models.
+
+5.1.1
+
+Efficient FFN Design
+
+In this field, many studies concentrate on integrating the
+Mixture-of-Experts (MoE) technique [98] into LLMs to enhance their performance while maintaining the computational cost. The core idea of MoE is to dynamically allocate
+varying computational budgets to different input tokens. In
+MoE-based Transformers, multiple parallel Feed Forward
+Networks (FFNs), namely experts, are utilized alongside a
+trainable routing module. During inference, the model selectively activates specific experts for each token controlled
+by the routing module.
+Some researches concentrate on the construction of FFN
+expert, which mainly focus on optimizing the process of
+acquiring expert weights or making these experts more
+lightweight for efficiency. For instance, MoEfication [89] devises a method to transform a non-MoE LLM into the MoE
+version using its pre-trained weights. This approach eliminates the need for expensive pre-training of the MoE model.
+To accomplish this, MoEfication first divides FFN neurons
+of the pre-trained LLM into multiple groups. Within each
+group, the neurons are commonly activated simultaneously
+by the activation function. Then, it restructures each group
+of neurons as an expert. Sparse Upcycling [91] introduces a
+method to initialize the weights of MoE-based LLM directly
+from a dense model’s checkpoint. In this approach, the
+experts within the MoE-based LLM are exact replicas of
+the FFN from the dense model. By employing this straightforward initialization, Sparse Upcycling can efficiently train
+the MoE model to achieve high performance. MPOE [90]
+proposes to reduce the parameters of MoE-based LLMs
+through Matrix Product Operators (MPO) decomposition.
+This method involves decomposing each weight matrix of
+the FFN into a global shared tensor containing common
+information and a set of local auxiliary tensors that capture
+specialized features.
+Another line of researches focuses on improving the
+design of the routing module (or strategy) within MoE
+models. In previous MoE models, the routing module often
+
+causes the load imbalance problem, which denotes that
+some experts are assigned a large number of tokens while
+the others handle only a few. This imbalance not only
+wastes the capacities of the under-utilized experts, which
+degrades model performance, but also degrades the inference efficiency. Current MoE implementations [88], [99],
+[100] often use batched matrix multiplication to compute
+all FFN experts simultaneously. This requires that the input
+matrices of each expert must have the same shape. However,
+since the load imbalance problem exists, input token sets
+for these under-utilized experts are needed to be padded to
+meet the shape constraint, resulting in a waste of computation. Therefore, the major aim of routing module design
+is achieving better balance in token assignment for MoE
+experts. Switch Transformers [88] introduces an additional
+loss, namely the load balancing loss, into the final loss
+function to penalize imbalanced assignments by the routing
+module. This loss is formulated as the scaled dot-product
+between the token assignment fraction vector and a uniform
+distribution vector. As a result, the loss is minimized only
+when the token assignment is balanced across all experts.
+This approach encourages the routing module to distribute
+tokens evenly among experts, promoting load balance and
+ultimately improving model performance and efficiency.
+BASE [92] learns an embedding for each expert in an endto-end manner and then assigns experts to tokens based on
+the similarity of their embeddings. To ensure load balance,
+BASE formulates a linear assignment problem and utilizes
+the auction algorithm [101] to solve this problem efficiently.
+Expert Choice [93] introduces a simple yet effective strategy
+to ensure perfect load balance within MoE-based models.
+Unlike previous methods that assign experts to tokens,
+Expert Choice allows each expert to independently select
+the top-k tokens based on their embedding similarities. This
+approach ensures that each expert handles a fixed number
+of tokens, even though each token might be assigned to a
+different number of experts.
+In addition to the aforementioned researches focusing
+
+9
+
+on the model architecture itself, there are also studies that
+concentrate on improving the training methods for MoEbased models. SE-MoE [94] introduces a new auxiliary loss
+called the router z-loss, which aims to enhance the stability
+of model training without compromising performance. SEMoE identifies that the exponential functions introduced by
+softmax operations in the routing module can exacerbate
+roundoff errors, leading to training instability. To address
+this issue, the router z-loss penalizes large logits that are input into exponential functions, thereby minimizing roundoff
+errors during training. StableMoE [95] points out the routing
+fluctuation problem existing in the MoE-based LLMs, which
+denotes the inconsistency of the expert assignment in the
+training and inference stage. For the same input token, it is
+assigned to different experts along with training, but only
+activates one expert at inference time. To address this issue,
+StableMoE suggests a more consistent training approach.
+It first learns a routing strategy and then keeps it fixed
+during both the model backbone training and the inference
+stage. SMoE-Dropout [96] designs a novel training method
+for MoE-based LLMs, which proposes to gradually increase
+the number of activated experts during the training process.
+This approach enhances the scalability of MoE-based models for inference and downstream fine-tuning. GLaM [97]
+pre-trains and releases a series of models with various parameter sizes, demonstrating their comparable performance
+to dense LLMs on few-shot tasks. The largest model in this
+family has a parameter size of up to 1.2 trillion. Mixtral
+8x7B [12] is a remarkable recently released open-source
+model. During inference, it utilizes only 13 billion active
+parameters and achieves superior performance compared
+to the LLaMA-2-70B model across different benchmarks.
+Mixtral 8x7B consists of 8 Feed-Forward Network (FFN)
+experts in each layer, with each token assigned to two
+experts during inference.
+5.1.2 Efficient Attention Design
+The attention operation is a critical component in the Transformer architecture. However, its quadratic complexity in
+relation to input length leads to substantial computational
+cost, memory access cost, and memory usage, especially
+when dealing with long contexts. To address this issue,
+researchers are exploring more efficient approaches to approximate the functionality of the original attention operation. These studies can be broadly categorized into two
+main branches: multi-query attention and low-complexity
+attention.
+Multi-Query Attention. Multi-query attention (MQA) [77]
+optimizes the attention operation by sharing the key (K)
+and value (V) cache across different attention heads. This
+strategy effectively reduces both memory access cost and
+memory usage during inference, contributing to improved
+efficiency in Transformer models. As introduced in Sec. 2.2,
+the Transformer-style LLMs typically adopts multi-head
+attention (MHA) operation. This operation requires storing and retrieving K and V pairs for each attention head
+during the decoding stage, leading to substantial increases
+in memory access cost and memory usage. MQA tackles
+this challenge by using the same K and V pairs across
+different heads while maintaining distinct query (Q) values.
+Through extensive testing, it has been demonstrated that
+
+MQA significantly reduces memory requirements with only
+a minimal impact on model performance, making it a crucial strategy for enhancing inference efficiency. The concept
+of MQA is further extended by Grouped-query attention
+(GQA) [78], which can be seen as a blend of MHA and
+MQA. Specifically, GQA segments the attention heads into
+groups, storing a single set of K and V values for each
+group. This method not only sustains the benefits of MQA
+in reducing memory overhead but also offers an enhanced
+balance between inference speed and output quality.
+Low-Complexity Attention. Low-complexity attention
+methods aim to design new mechanisms that reduce the
+computational complexity of each attention head. To simplify the discussion, we assume that the dimensions of the
+Q (query), K (key), and V (value) matrices are identical,
+with Q, K, V ∈ Rn×d . Since the following work does not
+involve altering the number of attention heads like MQA,
+our discussions focus on the attention mechanism within
+each head. As introduced in Section 2.2, the computational
+complexity of the conventional attention mechanism scales
+as O(n2 ), exhibiting quadratic growth with respect to the input length n. To address the inefficiency issue, kernel-based
+attention and low-rank attention methods are proposed to
+reduce the complexity to O(n).
+• Kernel-based Attention. Kernel-based attention designs
+kernel ϕ to approximate the non-linear softmax operation of Softmax(QK T ) with a linear dot product between kernel-transformed feature maps, i.e., ϕ(Q)ϕ(K)T .
+It avoids the conventional quadratic computation associated with QK T ∈ Rn×n by prioritizing the computation
+of ϕ(K)T V ∈ Rd×d , followed by its multiplication with
+ϕ(Q) ∈ Rn×d . Specifically, the input Q and K matrices are
+first mapped into kernel space using a kernel function ϕ,
+while maintaining their original dimensions. Leveraging
+the associative property of matrix multiplication allows
+for the multiplication of K and V prior to their interaction
+with Q. The attention mechanism is reformulated as:
+
+Softmax(QK T )V ≈ ϕ(Q)(ϕ(K)T V ),
+
+(5)
+
+where ϕ(Q), ϕ(K) ∈ Rn×d . This strategy effectively reduces the computational complexity to O(nd2 ), rendering it linear with respect to the input length. Linear
+Transformer [84] is the first work to propose the kernelbased attention. It adopts ϕ(x) = elu(x) + 1 as the kernel function, where elu(·) denotes the exponential linear
+unit activation function. Performers [85] and RFA [86]
+proposes to use random feature projection to better approximate the softmax function. PolySketchFormer [87]
+employs polynomial functions and sketching techniques
+to approximate the softmax function.
+• Low-Rank Attention. Low-Rank Attention technique employs compression on the token dimensions (i.e., n) of the
+K and V matrices to a smaller, fixed length (i.e., k ) before
+performing the attention computation. The approach is
+based on the insight that the n × n attention matrix
+often exhibits a low-rank property, making it feasible to
+compress it in the token dimension. The main focus of
+this line of researches is to design effective methods for
+the compression, where X can be context matrix or K and
+V matrices:
+
+10
+
+X ∈ Rn×d → X ′ ∈ Rk×d .
+
+(6)
+
+One line of work uses linear projection to compress the
+token dimension. It is done by multiplying K and V matrices with projection matrices Pk , Pv ∈ Rk×n . In this way,
+the computational complexity of the attention operation
+is reduced to O(nkd), which is linear to the input length.
+Linformer [79] first observes and analyses the low-rank
+property of the attention map, and proposes the low-rank
+attention framework. LRT [80] proposes to simultaneously
+apply low-rank transformation to both attention block
+and FFN to further improve the computational efficiency.
+FLuRKA [81] combines the low-rank transformation and
+kernalization to the attention matrices to further improve
+the efficiency. Specifically, it first reduces the token dimension of K and V matrices, and then applies kernel function
+to the Q and low-rank K matrices.
+Aside from linear projection, other token-dimension
+compression methods are also proposed. Luna [82] and
+Set Transformer [83] leverage additional attention computations alongside smaller queries to effectively compress
+the K and V matrices. Luna [82] involves an extra query
+matrix of fixed length k . The small query performs attention with the original context matrix, termed as pack
+attention, to compress the context matrix to size Rk×d .
+Subsequently, the regular attention, termed unpack attention, applies attention to the original Q matrices and the
+compressed K and V matrices. The extra query matrix
+can be learnable parameters or acquired from previous
+layers. Set Transformer [83] designs the similar technique
+by introducing an inducing points vector with fixed length.
+Unlike previous works that compress K and V, FunnelTransformer [102] uses pooling operation to gradually
+compress the sequence length of the Q matrix.
+5.1.3 Transformer Alternates
+In addition to applying efficient techniques to the attention
+operation, recent studies have also innovated to design
+sequence modeling architectures that are efficient yet effective. Table 2 compares the efficiency of some representative non-Transformer models. These architectures exhibit
+sub-quadratic computational complexity with respect to sequence length during both training and inference, enabling
+LLMs to significantly increase their context length.
+Within this research field, two prominent lines of study
+have garnered significant attention. One line of studies concentrates on the State Space Model (SSM), which formulates
+sequence modeling as a recurrence transformation based
+on the HiPPO theory [64]. Additionally, other studies primarily focus on employing long convolutions or designing
+attention-like formulations to model sequences.
+State Space Model. The State Space Model (SSM) has
+demonstrated competitive modeling capabilities in certain
+Natural Language Processing (NLP) [75] and and Computer
+Vision (CV) [103] tasks. Compared to attention-based Transformers, SSM exhibits linear computational and memory
+complexity with respect to the input sequence length, which
+enhances its efficiency in handling long-context sequences.
+In this survey, SSM refers to a series of model architectures
+that satisfy the following two properties: (1) They model
+
+sequence based on the following formulation proposed by
+HiPPO [64] and LSSL [65]:
+
+xk = Axk−1 + Buk ,
+yk = Cxk ,
+
+(7)
+
+where A, B and C denote the transition matrices, x denotes
+the intermediate state and u denotes the input sequence. (2)
+They design the transition matrix A based on the HiPPO
+theory [64]. Specifically, HiPPO proposes to compress the
+input sequence into a sequence of coefficients (namely state)
+by projecting it onto a set of polynomial bases.
+Building upon the aforementioned framework, several
+studies concentrate on improving the parameterization or
+initialization of the transition matrix A. This involves refining how the matrix is formulated or initialized within
+the SSM to enhance its effectiveness and performance in
+sequence modeling tasks. LSSL [65] firstly proposes to initialize A with the optimal transition matrix HiPPO-LegS
+designed by HiPPO. In addition, LSSL also trains the SSM
+in a convolution manner by unrolling the Eq. 7. Specifically,
+through a convolution kernel defined as KL (A, B, C) =
+(CAi B)i∈[L] = (CB, CAB, ..., CAL−1 B), the Eq. 7 can
+be rewritten as y = KL (A, B, C) ∗ u and also can be
+computed efficiently via Fast Fourier Transform (FFT). However, computing this convolution kernel is expensive, since
+it requires multiple times of multiplication by A. To this
+end, S4 [66], DSS [67] and S4D [68] propose to diagonalize
+the matrix A, which can accelerate the computing. This can
+be seen as a parameterization technique to the transition
+matrix A. Previous SSMs processed each input dimension
+independently, resulting in a large number of trainable
+parameters. To enhance efficiency, S5 [72] proposes to simultaneously process all input dimensions using a single set of
+parameters. Building upon this structure, S5 introduces a
+parameterization and initialization method for A based on
+the standard HiPPO matrix. Liquid S4 [71] and Mamba [75]
+parameterize the transition matrices in a input-dependent
+manner, which further enhances the modeling capability of
+SSM. Additionally, both S5 [72] and Mamba [75] adopt a
+parallel scan technique for efficient model training without
+the need for convolution operations. This technique offers
+advantages in implementation and deployment on modern
+GPU hardware.
+Another line of research aim to design better model
+architecture based on SSMs. GSS [69] and BiGS [74] combines the Gated Attention Unit (GAU) [104] with SSM.
+Specifically, they replace the attention operation in GAU
+with SSM operation. BST [73] combines the SSM model
+with the proposed Block Transformer which introduces a
+strong local inductive bias. H3 [70] observes that SSM is
+weak in recalling the earlier tokens and comparing a token
+across the sequence. To this end, it proposes to add a shift
+SSM operation before the standard SSM operation, which
+is used to directly shift the input tokens into the state.
+MambaFormer [76] combines the standard Transformer and
+SSM model by substituting the FFN layer in the Transformer with an SSM layer. Jamba [105] introduces another
+approach to combining the Transformer and SSM models by
+adding four Transformer layers into an SSM model. DenseMamba [106] explores the issue of hidden state degradation
+
+11
+
+TABLE 2
+Efficiency comparison of some novel non-Transformer models. Note that we denote n as the input length and d as the input dimension.
+
+Inference Computational Complexity
+
+Model
+
+Training Form
+
+Training Computational
+Complexity
+
+Training Memory
+Complexity
+
+Inference Form
+
+Transformer [26]
+S4 [66]
+Mamba [75]
+Hyena [61]
+RetNet [63]
+RWKV [62]
+
+Transformer-like
+Convolution
+Recurrence
+Convolution
+Transformer-like
+Recurrence
+
+O(n2 d)
+O(nd2 log n)
+O(nd2 log n)
+O(nd log n)
+O(n2 d)
+O(nd2 )
+
+O(n2 + nd)
+O(nd)
+O(nd)
+O(nd)
+O(n2 + nd)
+O(nd)
+
+Transformer-like
+Recurrence
+Recurrence
+Convolution
+Recurrence
+Recurrence
+
+in traditional SSMs and introduces dense connections within
+the SSM architecture to preserve fine-grained information
+across deeper layers of the model. BlackMamba [107] and
+MoE-Mamba [108] propose to enhance SSM models with the
+Mixture-of-Experts (MoE) technique to optimize the training and inference efficiency while maintaining the model
+performance.
+Other Alternates. In addition to SSMs, several other efficient
+alternates have also garnered significant attention, including
+long convolution and attention-like recurrence operation.
+Several recent studies have applied long convolution
+in the context of modeling long sequences [59], [60], [61].
+These investigations primarily concentrate on refining the
+parameterization of the convolution kernel. For instance,
+Hyena [61] employs an data-dependent parameterization
+method for long convolutions using a shallow feed-forward
+neural network (FFN).
+Other studies [62], [63] aim to design the operation that
+has a similar form as the attention operation but can be
+enrolled to the recurrent manner, enabling both efficient
+training and efficient inference. For instance, RWKV [62]
+builds upon AFT [109], which proposes to substitute the
+attention operation in the Transformer model with the following equation:
+PT
+′
+′
+′
+t′ =1 exp(Kt + wt,t ) ⊙ Vt
+,
+(8)
+Yt = σq (Qt ) ⊙
+PT
+′
+′
+t′ =1 exp(Kt + wt,t )
+where Q, K , and V are the query, key, and value matrices
+as in Transformer, w ∈ RT ×T denotes a learnable pairwise position bias and σq (·) denotes a non-linear function.
+Specifically, it further reparameterizes the position bias as
+′
+wt,t′ = −(t − t )w, and thus can rewrite Eq. 8 in a recursive
+form. In this way, RWKV can combine the effective parallelizable training feature of Transformer and the efficient
+inference ability of RNN.
+Efficiency Analysis. We analyze and compare the computational and memory complexity of several innovative
+and representative non-transformer architectures in Table 2.
+In terms of training time, many studies (e.g., S4, Hyena,
+RetNet) aim to preserve training parallelism by adopting
+training forms such as the convolution or attention. Notably,
+Mamba utilizes parallel scan techniques for processing input
+sequences, thereby leveraging training parallelism as well.
+On the other hand, during inference, most studies opt
+for recurrent architectures to maintain linear computational
+complexity in the prefilling stage and to remain context
+length-agnostic in the decoding stage. Furthermore, in the
+
+Prefilling
+
+Decoding (per token)
+
+O(n2 d)
+O(nd2 )
+O(nd2 )
+O(nd log n)
+O(nd2 )
+O(nd2 )
+
+O(nd)
+O(d2 )
+O(d2 )
+O(nd log n)
+O(d2 )
+O(d2 )
+
+decoding phase, these novel architectures eliminate the need
+to cache and load features of previous tokens (similar to the
+key-value cache in Transformer-based language models),
+resulting in significant memory access cost savings.
+5.2
+
+Model Compression
+
+Model compression encompasses a range of techniques designed to enhance the inference efficiency of a pre-trained
+model by modifying its data representation (e.g., quantization) or altering its architecture (e.g., sparsification, structural optimization, and dynamic inference), as depicted in
+Fig. 8.
+5.2.1 Quantization
+Quantization is a widely employed technique that reduces
+the computational and memory cost of LLMs by converting
+the models’ weights and activations from high bit-width to
+low bit-width representations. Specifically, many methods
+involve quantizing FP16 tensors into low-bit integer tensors,
+which can be represented as follows:
+
+
+XFP16 − Z
+,
+(9)
+XINT =
+S
+
+max(XFP16 ) − min(XFP16 )
+,
+(10)
+2N −1 − 1
+where XFP16 denotes the 16-bit floating-point (FP16) value,
+XINT denotes the low-precision integer value, N denotes
+the number of bits, and S and Z denote the scaling factor
+and zero-point.
+In the following, we start with an efficiency analysis to
+illustrate how quantization techniques reduce the end-toend inference latency of LLMs. Subsequently, we offer a detailed introduction to two distinct quantization workflows:
+Post-Training Quantization (PTQ) and Quantization-Aware
+Training (QAT), respectively.
+Efficiency Analysis. As discussed in Section 2.2, the inference process of LLMs involves two stages: the prefilling
+stage and the decoding stage. During the prefilling stage,
+LLMs typically handle long token sequences, and the primary operation is general matrix multiplication (GEMM).
+The latency of the prefilling stage is primarily constrained
+by the computation performed by high-precision CUDA
+Cores. To address this challenge, existing methods quantize both weights and activations to accelerate computation
+using low-precision Tensor Cores. As illustrated in Figure 9
+(b), activation quantization is performed online before each
+GEMM operation, allowing computation with low-precision
+S=
+
+12
+
+Post-Training Quantization
+
+Quantization
+
+GPTQ [192], LUT-GEMM [193], AWQ [194],
+OWQ [195], SpQR [196], SqueezeLLM [197],
+QuIP [198], FineQuant [199], QuantEase [200],
+LLM-MQ [201], ZeroQuant [202], FlexGen [203], LLM.int8() [204], Smoothquant
+[205], ZeroQuant-V2 [206], RPTQ [207],
+OliVe [208], OS+ [169], ZeroQuant-FP [209],
+Omniquant [210], QLLM [211], ATOM [212],
+LLM-FP4 [187], BiLLM [213], Li et.al. [214],
+AffineQuant [215], QuIP [198], QuIP# [216],
+QuaRot [217], SpinQuant [218]
+
+Quantizationaware Training
+
+LLM-QAT [187], Norm Tweaking [188],
+QLoRA [189], QA-LoRA [190], LoftQ [191]
+
+Weight Pruning
+
+SparseGPT [165], Wanda [166], ISC [167],
+Prune and Tune [168], OWL [169], BESA [170],
+oBERT [171], FastPruning [172], RIA [173],
+LLM-Pruner [174], Sheared LLaMA [175],
+ZipLM [176], LoRAPrune [177], LoRAShear [178], SliceGPT [179], PLATON [180],
+CoFi [181], SIMPLE [182], ExpertSparsity [183], SEER-MoE [184], Pruner-Zero [185],
+DSØT [186]
+
+Sparse Attention
+
+Sparse Transformer [150], StreamingLLM [151],
+Longformer [152], Bigbird [153], Structured
+Sparse Attention [154], SemSA [155], Spatten [156], SeqBoat [157], Adaptively Sparse
+Attention [158], Reformer [159], Sparse Flash
+Attention [160], Routing Transformer [161],
+Sparse Sinkhorn Attention [162], H2 O [163],
+Diffuser [164]
+
+Structure Factorization
+
+LoRD [143], TensorGPT [144], LoSparse [145],
+LPLR [146], ZeroQuant-V2 [147], DSFormer [148], ASVD [149]
+
+Neural Architecture Search
+
+AutoTinyBERT [138], NAS-BERT [139], Structure pruning via NAS [140], LiteTransformerSearch [141], AutoDistil [142]
+
+White-box KD
+
+MiniLLM [131], GKD [132], TED [133], BabyLlama [134], MiniMoE [135], DynaBERT [136],
+KPTD [137]
+
+Black-box KD
+
+Multitask-ICT [118], MCKD [119], Distilling
+Step-by-Step [120], SCoTD [121], CoT Prompting [122], MCC-KD [123], Fine-tune-CoT [124],
+Socratic CoT [125], PaD [126], SCOTT [127],
+DISCO [128], LaMini-LM [129], Lion [130]
+
+Sample-level
+
+FastBERT [112], MPEE [113], Global PastFuture Early Exit [114], DeeBERT [115],
+PABEE [116],HASHEE [117]
+
+Token-level
+
+CALM [110], SkipDecode [111]
+
+Sparsification
+
+Model
+Compression
+
+Structure Optimization
+
+Knowledge Distillation
+
+Dynamic Inference
+
+Fig. 8. Taxonomy of model compression methods for Large Language Models.
+
+Tensor Cores (e.g., INT8). This quantization approach is
+referred to as Weight-Activation Quantization.
+
+followed by de-quantization of the low-precision weights
+into FP16 format for computation, as shown in Figure 9 (a).
+
+In contrast, during the decoding stage, LLMs process
+only one token at each generation step using general matrixvector multiplication (GEMV) as the core operation. The
+latency of the decoding stage is mainly influenced by the
+loading of large weight tensors. To tackle this challenge,
+existing methods focus on quantizing only the weights to
+accelerate memory access. This method, known as Weightonly Quantization, involves offline quantization of weights,
+
+Post-Training Quantization. Post-training quantization
+(PTQ) involves quantizing pre-trained models without the
+need for retraining, which can be a costly process. While
+PTQ methods have been well-explored for smaller models, applying existing quantization techniques directly to
+LLMs presents challenges. This is primarily because the
+weights and activations of LLMs often exhibit more outliers
+and have a wider distribution range compared to smaller
+
+13
+
+TABLE 3
+Summary of the representative studies on Post-Training Quantization. Quantized Tensor Type denotes which parts of tensors are quantized. Data
+Format denotes whether to adopt uniform or non-uniform quantization. Quantization Parameter Determination Scheme denotes the how to decide
+the parameters (e.g., scaling factor, zero-point). Quantized Value Update denotes whether to change the model weight (e.g., compensation,
+re-parameterization) during the quantization process.
+
+Quantized Tensor Type
+Model
+GPTQ [192]
+LUT-GEMM [193]
+AWQ [194]
+SqueezeLLM [197]
+LLM.int8() [204]
+SmoothQuant [205]
+RPTQ [207]
+OmniQuant [210]
+FlexGen [203]
+Atom [212]
+KVQuant [219]
+KIVI [220]
+
+Weight
+(INT8)
+
+Activation
+(FP16)
+
+Weight
+
+Activation
+
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+
+KV Cache
+
+Data
+Format
+
+Quantization Parameter
+Determination Scheme
+
+Quantized
+Value Update
+
+Statistic-based
+Statistic-based
+Search-based
+Statistic-based
+Statistic-based
+Statistic-based
+Statistic-based
+Search-based
+Statistic-based
+Statistic-based
+Statistic-based
+Statistic-based
+
+✓
+
+✓
+✓
+✓
+✓
+
+Uniform
+Non-uniform
+Uniform
+Non-uniform
+Uniform
+Uniform
+Uniform
+Uniform
+Uniform
+Uniform
+Non-uniform
+Uniform
+
+✓
+✓
+✓
+✓
+✓
+
+De-quantize
+
+De-quantize
+
+FP16
+GEMM/GEMV
+
+FP16
+Accumulator
+
+Bias
+(INT8)
+
+Activation
+(FP16)
+
+(a) Weight-only Quantization
+Weight
+(INT8)
+
+INT8
+GEMM/GEMV
+
+INT8
+Accumulator
+
+Bias
+(INT8)
+
+INT32
+
+Activation
+(FP16)
+
+Quantization
+
+De-quantize
+
+Activation
+(FP16)
+
+(b) Weight-Activation Quantization
+Fig. 9. (a) The inference workflow of Weight-only Quantization. (b) The
+inference workflow of Weight-Activation Quantization.
+
+models, making their quantization more challenging. In
+summary, the complex nature of LLMs, characterized by
+their size and complexity, requires specialized approaches
+to effectively handle the quantization process. The presence
+of outliers and wider distribution ranges in LLMs necessitates the development of tailored quantization techniques
+that can account for these unique characteristics without
+compromising model performance or efficiency.
+Numerous studies have concentrated on developing
+effective quantization algorithms to compress LLMs. We
+provide a synthesis of representative algorithms categorized
+across four dimensions in Tab. 3. Regarding the types of
+quantized tensors, certain studies [192], [193], [194], [197]
+concentrate on weight-only quantization, whereas many
+others [204], [205], [207] focus on quantizing both weights
+and activations. Notably, in LLMs, the KV cache represents
+a distinctive component that impacts memory and memory
+access. Consequently, some investigations [203], [212], [219]
+propose KV cache quantization. Regarding data formats,
+the majority of algorithms adopt a uniform format for
+straightforward hardware implementation. Concerning the
+
+✓
+✓
+
+determination of quantized parameters (e.g., scale, zeropoint), most studies rely on statistics derived from weight or
+activation values. Nevertheless, some research efforts [194],
+[210] advocate for searching optimal parameters based on
+reconstruction loss. Furthermore, certain studies [192], [194],
+[205] suggest updating unquantized weights (referred to as
+Quantized Value Update) before or during the quantization
+process to enhance performance.
+In weight-only quantization, GPTQ [192] represents an
+early advancement in LLM quantization, building upon the
+traditional algorithm OBQ [221]. OBQ utilizes an optimal
+quantization order per row of the weight matrix, guided
+by the reconstruction error relative to the Hessian matrix
+of unquantized weights. After each quantization step, OBQ
+iteratively adjusts the unquantized weights to mitigate reconstruction errors. However, the frequent updating of the
+Hessian matrix during quantization escalates computational
+complexity. GPTQ streamlines this process by adopting a
+uniform left-to-right order for quantizing each row, thus circumventing the need for extensive Hessian matrix updates.
+This strategy substantially reduces computational demands
+by computing the Hessian matrix solely during the quantization of one row, then leveraging the computing results
+for subsequent rows, expediting the overall quantization
+procedure. LUT-GEMM [193] presents a novel dequantization method utilizing a Look-Up Table (LUT), aiming to
+accelerate the inference process of quantized LLMs by reducing the dequantization overhead. Additionally, it adopts
+a non-uniform quantization approach known as BinaryCoding Quantization (BCQ), which incorporates learnable
+quantization intervals. AWQ [194] observes that weight
+channels vary in importance for performance, particularly
+emphasizing those aligned with input channels exhibiting
+outliers in activations. To enhance the preservation of critical weight channels, AWQ utilizes a reparameterization
+method. This technique selects reparameterization coefficients via grid search to minimize reconstruction errors
+effectively. OWQ [195] observes the difficulty of quantizing weights associated with activation outliers. To address
+this challenge, OWQ employs a mixed-precision quantization strategy. This method identifies weak columns in
+
+14
+
+the weight matrix and allocates higher precision to these
+specific weights, while quantizing the rest of the weights at a
+lower precision level. SpQR [196] introduces a methodology
+where weight outliers are identified and allocated higher
+precision during quantization, while the rest of the weights
+are quantized to 3 bits. SqueezeLLM [197] proposes to store
+the outliers in a full-precision sparse matrix, and apply
+non-uniform quantization to the remaining weights. The
+values for non-uniform quantization are determined based
+on quantization sensitivity, which contributes to improved
+performance of the quantized model. QuIP [198] introduces
+LDLQ, an optimal adaptive method for a quadratic proxy
+objective. The study reveals that ensuring incoherence between weight and Hessian matrices can enhance the effectiveness of LDLQ. QuIP utilizes LDLQ and achieves
+incoherence by employing random orthogonal matrix multiplication. FineQuant [199] utilizes a heuristic approach
+to determine the granularity of quantization per column,
+combining empirical insights gained from experiments to
+design a quantization scheme. QuantEase [200] builds upon
+GPTQ. When quantizing each layer, it proposes a method
+based on Coordinate Descent to compensate for the unquantized weights more precisely. Additionally, QuantEase
+can leverage quantized weights from GPTQ as an initialization and further refine the compensation process. LLMMQ [201] protects the weight outliers with FP16 format,
+and stores them in Compressed Sparse Row (CSR) format
+for efficient computation. Besides, LLM-MQ models the bitwidth assignment to each layer as an integer programming
+problem, and employs an efficient solver to solve it within a
+few seconds. Moveover, LLM-MQ designs a efficient CUDA
+kernel to integrate dequantization operators, thereby reducing memory access cost during computation. Inspired by
+the equivalent transformations used in the previous PTQ
+methods, AffineQuant [215] firstly introduces equivalent
+affine transformations in quantization, which extends the
+optimization scope and further reduces the quantization errors. Recently, many studies [198], [216], [217], [218] follows
+the computational invariance idea, by multiplying rotation
+matrices to the weight matrices and activation matrices. In
+this way, they can effectively eliminate the outliers in the
+weights and activations, thus help to quantize the LLMs.
+These studies use different rotation matrices. For example,
+QuaRot [217] applies randomize Hadamard transformations
+to the weights and activations. SpinQuant [218] finds the
+optimal rotation matrices by training on a small validation
+dataset.
+For weight-activation quantization, ZeroQuant [202] employs finer-grained quantization for weights and activations, leveraging kernel fusion to minimize the memory
+access cost during quantization and conducting layer-bylayer knowledge distillation to recover the performance.
+FlexGen [203] quantizes weights and KV cache directly
+into INT4 to reduce the memory footprint during inference with large batch sizes. LLM.int8() [204] identifies that
+outliers in activations are concentrated within a small subset of channels. Leveraging this insight, LLM.int8() splits
+activations and weights into two distinct parts based on
+the outlier distribution within input channels to minimize
+quantization errors in activations. Channels containing outlier data in both activations and weights are stored in
+
+FP16 format, while other channels are stored in INT8
+format. SmoothQuant [205] employs a reparameterization
+technique to address the challenges of quantizing activation values. This method introduces a scaling factor that
+expands the data range of weight channels while shrinking
+the data range of corresponding activation channels. ZeroQuant [202] introduces a group-wise quantization strategy
+for weights and a token-wise quantization approach for
+activations. Building upon this methodology, ZeroQuantV2 [206] presents the LoRC (Low-Rank Compensation) technique, employing low-rank matrices to mitigate quantization inaccuracies. RPTQ [207] identifies substantial variations in the distribution of different activation channels,
+which present challenges for quantization. To mitigate this
+issue, RPTQ reorganizes channels with similar activation
+distributions into clusters and independently applies quantization within each cluster. OliVe [208] observes that the
+normal values neighboring to the outliers are less critical.
+Therefore, it pairs each outlier with a normal value, sacrificing the latter to achieve a broader representation range
+for outliers. OS+ [169] observes that the distribution of outliers is concentrated and asymmetrical, posing a challenge
+to LLM quantization. To address this, OS+ introduces a
+channel-wise shifting and scaling technique aimed at alleviating these challenges. The shifting and scaling parameters
+are determined through a search process to effectively handle the concentrated and asymmetrical outlier distribution.
+ZeroQuant-FP [209] investigates the feasibility of quantizing
+weight and activation values into FP4 and FP8 formats.
+The study reveals that quantizing activations into floatingpoint types (FP4 and FP8) produces superior results compared to integer types. Omniquant [210] diverges from prior
+approaches that rely on empirical design of quantization
+parameters. Instead, it optimizes the boundaries for weight
+clipping and the scaling factor for equivalent transformation
+to minimize quantization errors. QLLM [211] addresses
+the impact of outliers on quantization by implementing
+channel reassembly. Additionally, it introduces learnable
+low-rank parameters to minimize quantization errors in
+the post-quantized model. Atom [212] employs a strategy
+involving mixed-precision and dynamic quantization for
+activations. Notably, it extends this approach to quantize the
+KV cache into INT4 to enhance throughput performance.
+LLM-FP4 [187] endeavors to quantize the entire model
+into FP4 format and introduces a pre-shifted exponent
+bias technique. This approach combines the scaling factor
+of activation values with weights to address quantization
+challenges posed by outliers. BiLLM [213] represents one
+of the lowest-bit PTQ efforts to date. BiLLM identified the
+bell-shaped distribution of weights and the exceptionally
+long-tail distribution of weights’ Hessian matrix. Based on
+this, it proposes to categorize weights into salient and nonsalient values structurally based on the Hessian matrix
+and binarizes them separately. As a result, BiLLM can
+extensively quantize LLMs to 1.08 bits without significant
+degradation in perplexity. KVQuant [219] proposes a nonuniform quantization scheme for KV cache quantization, by
+deriving the optimal datatypes offline on a calibration set.
+KIVI [220] proposes a tuning-free 2bit KV cache quantization algorithm, which utilizes per-channel quantization for
+key cache and per-token quantization for value cache in a
+
+15
+
+TABLE 4
+Comparison of speed-ups in different scenarios (e.g., model size, batch size, input context length, inference framework) with W4A16 quantization
+based on TensorRT-LLM [222] and LMDeploy [223] framework, respectively. We test the speed-ups of prefilling/decoding/end-to-end latency on a
+single NVIDIA A100 GPU. OOM denotes “Out Of Memory”.
+
+TensorRT-LLM
+
+LLaMA-2-7B
+
+LLaMA-2-13B
+
+B
+
+128
+
+256
+
+512
+
+1024
+
+2048
+
+1
+2
+4
+8
+16
+
+1.06/2.40/2.37
+0.88/2.10/2.05
+0.92/1.72/1.67
+0.91/1.43/1.36
+0.91/1.43/1.36
+
+0.90/2.38/2.34
+0.91/2.07/2.04
+0.89/1.67/1.64
+0.88/1.38/1.33
+0.88/1.38/1.33
+
+0.92/2.30/2.28
+0.89/2.01/1.98
+0.90/1.61/1.58
+0.83/1.33/1.28
+0.83/1.33/1.28
+
+0.88/2.19/2.17
+0.91/1.92/1.89
+0.87/1.53/1.51
+0.77/1.25/1.21
+0.77/1.25/1.21
+
+0.91/2.00/1.98
+0.88/1.78/1.76
+0.84/1.42/1.40
+0.78/1.16/1.14
+0.78/1.16/1.14
+
+B
+
+128
+
+256
+
+512
+
+1024
+
+2048
+
+1
+2
+4
+8
+16
+
+1.24/2.51/2.50
+0.90/2.51/2.50
+0.96/1.80/1.76
+0.91/1.86/1.77
+0.84/1.84/1.69
+
+0.89/2.45/2.47
+0.95/2.45/2.47
+0.91/1.78/1.74
+0.83/1.81/1.73
+0.81/1.77/1.63
+
+0.94/2.34/2.42
+0.90/2.34/2.42
+0.83/1.73/1.69
+0.80/1.73/1.66
+0.82/1.63/1.53
+
+0.90/2.18/2.32
+0.83/2.18/2.32
+0.80/1.65/1.62
+0.82/1.62/1.56
+0.78/1.46/1.39
+
+0.83/1.94/2.16
+0.80/1.94/2.16
+0.83/1.54/1.52
+0.75/1.46/1.41
+OOM
+
+B
+
+128
+
+256
+
+512
+
+1024
+
+2048
+
+1
+2
+4
+8
+16
+
+1.30/2.11/2.09
+1.03/2.24/2.20
+0.90/2.18/2.10
+0.92/1.92/1.77
+0.92/1.92/1.77
+
+0.94/2.07/2.05
+0.90/2.19/2.15
+0.87/2.12/2.05
+0.91/1.82/1.71
+0.91/1.82/1.71
+
+0.90/2.03/2.02
+0.88/2.11/2.08
+0.93/2.01/1.96
+0.92/1.65/1.57
+0.92/1.65/1.57
+
+0.88/1.97/1.96
+0.93/1.97/1.95
+0.92/1.86/1.83
+0.93/1.45/1.41
+0.93/1.45/1.41
+
+0.94/1.92/1.91
+0.85/1.78/1.76
+0.92/1.64/1.62
+0.94/1.28/1.26
+0.94/1.28/1.26
+
+LMDeploy
+
+LLaMA-2-7B
+
+LLaMA-2-13B
+
+B
+
+128
+
+256
+
+512
+
+1024
+
+2048
+
+1
+2
+4
+8
+16
+
+1.32/2.34/2.32
+1.06/2.42/2.36
+0.93/2.36/2.26
+0.92/2.24/2.10
+0.93/2.02/1.85
+
+0.94/2.31/2.28
+0.92/2.37/2.32
+0.94/2.29/2.21
+0.93/1.93/2.02
+0.94/1.90/1.76
+
+0.92/2.22/2.20
+0.94/2.29/2.25
+0.94/2.18/2.12
+0.94/1.81/1.89
+0.94/1.73/1.63
+
+0.94/2.15/2.13
+0.94/2.15/2.12
+0.95/2.01/1.97
+0.94/1.65/1.71
+0.95/1.50/1.45
+
+0.94/2.01/1.99
+0.95/1.95/1.93
+0.96/1.78/1.75
+0.95/1.45/1.49
+OOM
+
+group-wise manner. Li et al. [214] conducted a thorough
+evaluation to assess the impact of quantization on different
+tensor types (including KV Cache), various tasks, 11 LLM
+families, and SOTA quantization methods.
+Quantization-Aware Training. Quantization-aware training
+(QAT) incorporates the influence of quantization within the
+model training procedure. By integrating layers that replicate quantization effects, this approach facilitates weight
+adaptation to quantization-induced errors, leading to enhanced task performance. Nevertheless, training LLMs typically demands substantial training data and considerable
+computational resources, posing potential bottlenecks for
+QAT implementation. Consequently, current research endeavors focus on strategies to reduce the training data requirements or alleviate the computational burden associated
+with QAT implementation.
+To reduce the data requirements, LLM-QAT [187] introduces a data-free method to generate the training data by
+using the original FP16 LLMs. Specifically, LLM-QAT uses
+every token in the tokenization vocabulary as a starting
+token to generate sentences. Based on the generated training
+data, LLM-QAT applies a distillation-based workflow to
+train the quantized LLM to match the output distribution
+of the original FP16 LLM. Norm Tweaking [188] limits
+the selection of the starting token to only those language
+categories listed among the top languages with the highest
+proportion. This strategy can effectively improve the generalization of the quantized model on different tasks.
+To reduce the computation cost, many methods apply
+parameter-efficient tuning (PEFT) strategies to accelerate
+
+QAT. QLoRA [189] quantizes the weights of LLMs into
+4-bit and subsequently employs LoRA [224] in BF16 for
+each 4-bit weight matrix to fine-tune the quantized model.
+QLoRA allows for the efficient fine-tuning of a 65B parameter LLM on one GPU with only 30GB of memory. QALoRA [190] proposes to incorporate group-wise quantization into QLoRA. The authors observe that the number of
+quantization parameters in QLoRA is significantly smaller
+than the number of LoRA parameters, leading to an imbalance between quantization and low-rank adaptation. They
+suggest that group-wise operations can address this issue by
+increasing the number of parameters dedicated to quantization. In addition, QA-LoRA can merge the LoRA terms into
+the corresponding quantized weight matrices. LoftQ [191]
+identifies that initializing LoRA matrices with zeros in
+QLoRA is inefficient for downstream tasks. As an alternative, LoftQ suggests initializing the LoRA matrices using
+the Singular Value Decomposition (SVD) of the difference
+between the original FP16 weights and quantized weights.
+LoftQ iteratively applies quantization and SVD to achieve a
+more accurate approximation of the original weights. Norm
+Tweaking [188] proposes to train the LayerNorm layer after
+quantization and use knowledge distillation to match the
+output distribution of the quantized model with that of the
+FP16 model, achieving effects similar to LLM-QAT while
+avoiding high training costs.
+Comparative Experiments and Analysis. In this section, we
+conduct experiments to evaluate the speed-ups achieved
+by employing the weight-only quantization technique in
+various scenarios. Specifically, we focus on two widely-used
+
+16
+
+large language models (LLMs), LLaMA-2-7B and LLaMA-213B, and quantize their weights to 4-bit using the AWQ [194]
+algorithm. Subsequently, we deploy these quantized models
+on a single NVIDIA A100 GPU using two different inference
+frameworks: TensorRT-LLM [222] and LMDeploy [223]. We
+then evaluate the speed-ups achieved by these frameworks
+across different input sequences characterized by varying
+batch sizes and context lengths.
+We present the speed-ups of prefilling latency, decoding
+latency, and end-to-end latency, as summarized in Tab. 4.
+From the results, several key observations can be made:
+(1) Weight-only quantization can substantially accelerate the
+decoding stage, leading to improvements in end-to-end latency. This enhancement primarily stems from the capability
+of loading the quantized model with low-precision weight
+tensors much more swiftly from the High Bandwidth Memory (HBM), as illustrated in the preceding “Efficient Analysis” part. Consequently, this approach markedly diminishes
+the memory access overhead. (2) Regarding the prefilling
+stage, weight-only quantization may actually increase the
+latency. This is due to the fact that the bottleneck in the
+prefilling stage is the computational cost rather than the
+memory access cost. Therefore, quantizing only the weights
+without the activations has minimal impact on latency. Additionally, as illustrated in Fig. 9, weight-only quantization
+necessitates the de-quantization of low-precision weights
+to FP16, leading to additional computational overhead and
+consequently slowing down the prefilling stage. (3) As the
+batch size and input length increase, the extent of speed-up
+achieved by weight-only quantization gradually diminishes.
+This is primarily because, with larger batch sizes and input
+lengths, the computational cost constitutes a larger proportion of latency. While weight-only quantization predominantly reduces memory access cost, its impact on latency
+becomes less significant as the computational demands
+become more prominent with larger batch sizes and input
+lengths. (4) Weight-only quantization offers greater benefits
+for larger models due to the significant memory access overhead associated with larger model sizes. As models grow
+in complexity and size, the amount of memory required
+to store and access weights increases proportionally. By
+quantizing the model weights, weight-only quantization effectively reduces this memory footprint and memory access
+overhead.
+5.2.2 Sparsification
+Sparsification is a compression technique that increases the
+proportion of zero-valued elements in data structures such
+as model parameters or activations. This method aims to
+decrease computational complexity and memory usage by
+efficiently ignoring zero elements during computation. In
+the context of LLMs, sparsification is commonly applied
+to weight parameters and attention activations. It leads to
+the development of weight pruning strategies and sparse
+attention mechanisms.
+Weight Pruning. Weight pruning systematically removes
+less critical weights and structures from models, aiming
+to reduce computational and memory cost during both
+prefilling stages and decoding stages without significantly
+compromising performance. This sparsification approach is
+categorized into two main types: unstructured pruning and
+
+structured pruning. The categorization is based on the granularity of the pruning process, as illustrated in Figure 10.
+
+Unstructured Pruning
+Granularity: Weight
+
+Structured Pruning
+Granularity: Channel/Group/Layer
+
+Fig. 10. Illustration of Unstructured Pruning (left) and Structured Pruning
+(right).
+
+Unstructured pruning prunes individual weight values
+with fine granularity. Compared with structured pruning, it
+typically achieves a greater level of sparsity with minimal
+impact on model prediction. However, the sparse pattern
+achieved through unstructured pruning lacks high-level
+regularity, leading to irregular memory access and computation patterns. This irregularity can significantly hinder the
+potential for hardware acceleration, as modern computing
+architectures are optimized for dense, regular data patterns.
+Consequently, despite achieving higher sparsity levels, the
+practical benefits of unstructured pruning in terms of hardware efficiency and computational speedup may be limited.
+The common focus of this line of work is the pruning
+criterion, including the weight importance and pruning
+ratio. Considering the huge parameter size of LLMs, improving the pruning efficiency is also crucial. One pruning
+criterion is to minimize the reconstruction loss of the model.
+SparseGPT [165] is a representative approach in this field. It
+follows the idea of OBS [225], which considers the impact of
+removing each weight on the network’s reconstruction loss.
+OBS iteratively decides a pruning mask to prune the weights
+and reconstructs the unpruned weights to compensate for
+the pruning loss. SparseGPT overcomes the efficiency bottleneck of OBS via the Optimal Partial Updates technique,
+and designs an adaptive mask selection technique based
+on the OBS reconstruction error. Prune and Tune [168]
+improves upon SparseGPT by fine-tuning the LLMs with
+minimal training steps during pruning. ISC [167] designs a
+novel pruning criterion by combining the saliency criteria
+in OBS [225] and OBD [226]. It further assigns non-uniform
+pruning ratios to each layer based on Hessian information.
+oBERT [171] and FastPruning [172] utilizes the secondorder information of the loss function to decide the pruned
+weights. BESA [170] learns a differentiable binary mask via
+gradient descent of the reconstruction loss. The pruning ratio for each layer is sequentially decided by minimizing the
+reconstruction error. The other popular pruning criterion is
+magnitude-based. Wanda [166] proposes to use the elementwise product between the weight magnitude and the norm
+of input activation as the pruning criterion. RIA [173] jointly
+considers the weights and activations by using the metric of
+Relative Importance and Activations, which evaluates the
+importance of each weight element based on all its connected weights. In addition, RIA converts the unstructured
+sparsity pattern to a structured N:M sparsity pattern, which
+can enjoy the actual speed-up on NVIDIA GPUs. The recent
+study, Pruner-Zero [185], proposes to automatically identify
+
+17
+
+the optimal pruning metric for LLMs, going beyond the
+hand-designed matrics. As a result, the optimal metric tailored for LLaMA and LLaMA-2 is W ⊙W ⊙ σ(G ), where W
+and G represent the weights and gradients, and σ(·) scales
+a tensor to [0,1] using its mininum and maximum value.
+Additionally, OWL [169] focuses on deciding the pruning
+ratio of each layer. It assigns the pruning ratios to each layer
+based on its activation outlier ratios. DSØT [186] proposes
+a training-free appoarch to fine-tune the pruned LLMs. It
+builds upon the “pruning-and-growing” workflow adopted
+in Dynamic Sparse Training [227], which first prunes the
+model and then iteratively adjusts the network topology
+without training or weight update. DSØT further designs
+the pruning and growing metrics tailored for LLMs.
+Structured pruning prunes larger structural units of
+the model, such as entire channels or layers, operating at
+a coarser granularity compared to unstructured pruning.
+These methods directly facilitate inference speed-up on conventional hardware platforms due to their alignment with
+the dense, regular data patterns these systems are optimized
+to process. However, the coarse granularity of structured
+pruning often results in a more pronounced impact on
+model performance. The pruning criterion of this line of
+work additionally enforces the structured pruning pattern.
+LLM-Pruner [174] proposes a task-agnostic structured pruning algorithm. Specifically, it first identifies the couple structures in the LLM, based on the connection dependencies
+between neurons. Then, it decides which structure groups
+to remove based on a well-designed group-wise pruning
+metric. After pruning, it further proposes to recover the
+model performance by a parameter-efficient training technique, i.e., LoRA [224]. Sheared LLaMA [175] proposes to
+prune the original LLM to a specific target architecture of
+existing pre-trained LLMs. In addition, it designs dynamic
+batch-loading techniques to improve post-training performance. ZipLM [176] iteratively identifies and prunes the
+structural components with the worst trade-off between
+loss and runtime. LoRAPrune [177] proposes a structured
+pruning framework for the pre-trained LLMs with LoRA
+modules to enable fast inference of LoRA-based models.
+It designs a LoRA-guided pruning criterion that uses the
+weights and gradients of LoRA, and an iterative pruning
+scheme to remove the unimportant weights based on the
+criterion. LoRAShear [178] also designs a pruning method
+for LoRA-based LLMs with (1) a graph algorithm to identify
+the minimal removal structures, (2) a progressive structured
+pruning algorithm LHSPG, and (3) a dynamic knowledge
+recovery mechanism to recover the model performance.
+SliceGPT [179] builds on the idea of computational invariance of RMSNorm operation. It proposes to structurally
+arrange the sparsity in each weight matrix, and to slice
+out the entire rows or columns. PLATON [180] proposes
+to prune the weights by considering both their importance
+and uncertainty. It uses the exponential moving average
+(EMA) of the importance scores to estimate the importance,
+and adopts the upper confidence bound (UCB) for the
+uncertainty. CoFi [181] and SIMPLE [182] propose to prune
+the attention head, FFN neurons and hidden dimension via
+learning the corresponding sparsity masks. After pruning,
+they further adopt knowledge distillation to fine-tune the
+pruned models for performance recovery. MoE techniques
+
+(Sec. 5.1.1) have attracted much attention in the field of
+efficient LLMs. Recent studies tend to explore the expert
+pruning methods for MoE-based LLMs. For example, ExpertSparsity [183] proposes to prune some less important
+FFN experts in each model layer. Specifically, it utilizes
+the Frobenius norm of the difference between the original
+output and the output of the pruned layer to quantify the
+loss of pruned experts. In constrast, SEER-MoE [184] uses
+the total number of times that one expert gets activated on
+a calibration dataset, to quantify this expert’s importance.
+
+local
+
+global
+
+random
+
+(a)
+attended
+
+(c)
+
+dilated rate 1/2/8
+
+(b)
+pruned
+
+bucket 0/1
+
+(d)
+
+Fig. 11. Examples of different sparse attention masks. (a) Static mask
+with local, global, and random attention pattern. (b) Static mask with
+dilated attention pattern of different dilated rate. (c) Dynamic token
+pruning. (d) Dynamic attention pruning.
+
+Sparse Attention. Sparse attention techniques in MultiHead Self-Attention (MHSA) components of transformer
+models strategically omit certain attention calculations to
+enhance computational efficiency of the attention operation
+mainly in the prefilling stage. These mechanisms diverge
+into static and dynamic categories based on their reliance
+on specific input data.
+Static sparse attention removes activation values independently of specific inputs [150], [152], [153], [154]. These
+methods pre-determine the sparse attention mask and enforce it on the attention matrix during inference. Previous
+studies combine different sparse patterns to preserve the
+most essential elements within each attention matrix. As
+shown in Figure 11(a), the most common sparse attention
+patterns are the local and global attention patterns. The local
+attention pattern captures the local context of each token
+with a fixed-size window attention surrounding each token.
+The global attention pattern captures the correlation of specific tokens to all other tokens by computing and attending
+to all tokens across the sequence. Note that leveraging global
+patterns can eliminate the need to store key-value (KV)
+pairs for unused tokens, thereby reducing memory access
+cost and memory usage during the decoding stage. Sparse
+Transformer [150] combines these patterns to capture the
+
+18
+
+local context with a local pattern, and then aggregates the
+information with the global pattern for every few words.
+StreamingLLM [151] applies the local pattern, along with
+the global pattern only for the first few tokens. It shows
+that such a global pattern serves as the attention sink to
+keep the strong attention scores toward initial tokens. It
+helps the LLMs to generalize to infinite input sequence
+length. Bigbird [153] also uses the random pattern, where
+all tokens attend to a set of random tokens. The combination of local, global and random patterns is proven to
+encapsulate all continuous sequence-to-sequence functions,
+affirming its Turing completeness. As shown in Figure 11(b),
+Longformer [152] additionally introduces the dilated sliding
+window pattern. It is analogous to dilated CNNs and makes
+the sliding window “dilated” to increase the receptive
+field. To adapt the model to the sparse setting, Structured
+Sparse Attention [154] advocates an entropy-aware training
+method that congregates high-probability attention values
+into denser regions. Unlike previous studies that manually
+design sparse patterns, SemSA [155] uses gradient-based
+profiling to identify important attention patterns and automatically optimizes the attention density distribution to
+further improve model efficiency.
+In contrast, Dynamic sparse attention adaptively eliminates activation values based on varying inputs, employing real-time monitoring of neuronal activation values to
+bypass computations for neurons with negligible impact,
+thereby achieving pruning. Most dynamic sparse attention
+methods employ the dynamic token-pruning methods, as
+Figure 11(c) shows. Spatten [156], SeqBoat [157] and Adaptively Sparse Attention [158] leverage the inherent redundancy in linguistic constructs to propose dynamic tokenlevel pruning strategies. Spatten [156] assesses the cumulative importance of each word by aggregating the attention
+matrix columns, subsequently pruning tokens with minimal
+cumulative significance from the input in subsequent layers.
+SeqBoat [157] trains a linear State Space Model (SSM) with a
+sparse sigmoid function to determine which token to prune
+for each attention head. Both Spatten and SeqBoat prune
+the uninformative tokens for the whole input. Adaptively
+Sparse Attention [158] gradually prunes the tokens during
+the generation process. It drops parts of the context that are
+no longer required for future generation.
+In addition to dynamic token pruning, dynamic attention pruning strategies are also employed [159], [160], [161],
+[162], [163]. As Figure 11(d) shows, instead of pruning all
+the attention values of certain tokens, these methods dynamically prune the selective part of the attention based on
+the input. A prominent approach within this domain is dynamically segmenting input tokens into groups, known as
+buckets, and strategically omitting the attention calculations
+for tokens that reside in separate buckets. The challenge
+and focus of these methods lie in the way to cluster related
+tokens together, thereby facilitating attention computations
+solely among them to enhance efficiency. Reformer [159]
+leverages locality-sensitive hashing to cluster keys and
+queries that share identical hash codes into the same bucket.
+Following this, Sparse Flash Attention [160] introduces specialized GPU kernels optimized for this hash-based sparse
+attention mechanism, further improving computational efficiency. Meanwhile, the Routing Transformer [161] employs a
+
+spherical k-means clustering algorithm to aggregate tokens
+into buckets, optimizing the selection process for attention
+computations. Sparse Sinkhorn Attention [162] adopts a
+learned sorting network to align keys with their relevant
+query buckets, ensuring that attention is computed only
+between the corresponding query-key pairs. Diverging from
+the bucket-level operation, H2 O [163] introduces the tokenlevel dynamic attention pruning mechanism. It combines
+static local attention with dynamic computations between
+the current query and a set of dynamically identified key
+tokens, termed heavy-hitters (H2 ). These heavy-hitters are
+dynamically adjusted with an eviction policy aimed at removing the least significant keys at each generation step,
+effectively managing the size and relevance of the heavyhitter set.
+Moreover, viewing each token as a graph node and
+attention between tokens as edges offers an extended perspective on static sparse attention [153], [164]. The original,
+full attention mechanism equates to a complete graph with
+a uniform shortest path distance of 1. Sparse attention,
+with its random mask, introduces random edges, effectively
+reducing the shortest path distance between any two nodes
+to O(log n), thus maintaining efficient information flow
+akin to full attention. Diffuser [164] utilizes the perspective
+of graph theory to expand the receptive field of sparse
+attention with multi-hop token correlations. It also takes
+inspiration from the expander graph properties to design
+better sparse patterns that approximate the information flow
+of full attention.
+Beyond the attention-level and token-level sparsity, the
+scope of attention pruning extends to various granularities.
+Spatten [156] also extends pruning beyond token granularity to attention head granularity, eliminating computations
+for inessential attention heads to further reduce computational and memory demands.
+5.2.3
+
+Structure Optimization
+
+The objective of structure optimization is to refine model
+architecture or structure with the goal of enhancing the
+balance between model efficiency and performance. Within
+this field of research, two prominent techniques stand out:
+Neural Architecture Search (NAS) and Low Rank Factorization (LRF).
+Neural Architecture Search. Neural Architecture Search
+(NAS) [228] aims to automatically search the optimal neural architectures that strike an optimized balance between
+efficiency and performance. AutoTinyBERT [138] utilizes
+one-shot Neural Architecture Search (NAS) to discover the
+hyper-parameters of the Transformer architecture. Notably,
+it introduces a compelling batch-wise training approach
+to train a Super Pre-trained Language Model (SuperPLM)
+and subsequently employs an evolutionary algorithm to
+identify the optimal sub-models. NAS-BERT [139] trains a
+large super-net on conventional self-supervised pre-training
+tasks using several innovative techniques, such as blockwise search, search space pruning, and performance approximation. This approach allows NAS-BERT to be applied
+efficiently across various downstream tasks without requiring extensive re-training. Structure pruning via NAS [140]
+treats structural pruning as a multi-objective NAS problem,
+
+19
+
+and solves it via the one-shot NAS method. LiteTransformerSearch [141] proposes to use a training-free indicator, i.e.,
+the number of parameters, as a proxy indicator to guide the
+search. This method enables efficient exploration and selection of the optimal architectures without the need for actual
+training during the search phase. AutoDistil [142] presents a
+fully task-agnostic few-shot NAS algorithm featuring three
+primary techniques: search space partitioning, task-agnostic
+SuperLM training, and task-agnostic search. This approach
+aims to facilitate efficient architecture discovery across various tasks with minimal task-specific adaptations. Typically,
+NAS algorithms necessitate evaluating the performance of
+each sampled architecture, which can incur significant training cost. Consequently, these techniques are challenging to
+apply to LLMs.
+Low Rank Factorization. Low Rank Factorization (LRF), or
+Low Rank Decomposition, aims to approximate a matrix
+Am×n with two low-rank matrices B m×r and C r×n by:
+
+A
+
+m×n
+
+≈B
+
+m×r
+
+×C
+
+r×n
+
+,
+
+(11)
+
+where r is much smaller than m and n. In this way, LRF
+can diminish memory usage and enhance computational
+efficiency. Furthermore, during the decoding stage of LLM
+inference, memory access cost presents a bottleneck to the
+decoding speed. Therefore, LRF can reduce the number
+of parameters that need to be loaded, thereby accelerating the decoding speed. LoRD [143] shows the potential
+of compressing the LLMs without largely degrading the
+performance via LRF. Specifically, it adopts Singular Value
+Decomposition (SVD) to factorize the weight matrices, and
+successfully compresses a LLM with 16B parameters to
+12.3B with minimal performance drop. TensorGPT [144]
+introduces a method to compress the embedding layer
+using Tensor-Train Decomposition. Each token embedding
+is treated as a Matrix Product State (MPS) and efficiently
+computed in a distributed manner. LoSparse [145] combines
+the benefits of LRF and weight pruning for LLM compression. By leveraging low-rank approximation, LoSparse
+mitigates the risk of losing too many expressive neurons that
+typically occurs with direct model pruning. LPLR [146] and
+ZeroQuant-V2 [147] both propose to compress the weight
+matrix by simultaneously applying LRF and quantization to
+it. DSFormer [148] proposes to factorize the weight matrix
+into the product of a semi-structured sparse matrix and
+a small dense matrix. ASVD [149] designs an activationaware SVD method. This approach involves scaling the
+weight matrix based on activation distribution prior to applying SVD for matrix decomposition. ASVD also involves
+determining an appropriate truncation rank for each layer
+through a search process. SVD-LLM [229] analyses the relationship between the singular values of the transformed
+weight matrices and the compression loss. Then, it designs
+a truncation-aware data whitening technique to identify the
+singular value that causes the minimal loss after removing
+it. Additionally, SVD-LLM develops a layer-wise closedform update strategy to recover the task performance after
+the factorization.
+5.2.4 Knowledge Distillation
+Knowledge Distillation (KD) is a well-established technique
+for model compression, wherein knowledge from large
+
+models (referred to as teacher models) is transferred to
+smaller models (referred to as student models). In the
+context of LLMs, KD involves using the original LLMs as
+teacher models to distill smaller LMs. Numerous studies
+have focused on effectively transferring various abilities of
+LLMs to smaller models. In this domain, methods can be
+categorized into two main types: white-box KD and blackbox KD (as illustrated in Fig. 12).
+White-Box KD
+
+Black-Box KD
+Outputs
+
+Features
+
+ICL ability
+
+Logits
+
+CoT ability
+
+Outputs
+
+Teacher Model
+
+IF ability
+
+Student Model
+
+API-based Teacher
+Model
+
+Fig. 12. Illustration of White-Box KD (left) and Black-Box KD (right).
+
+White-box KD. White-box KD refers to distillation methods
+that leverage access to the structure and parameters of the
+teacher models. This approach enables KD to effectively
+utilize the intermediate features and output logits of the
+teacher models for enhanced performance of the student
+models. MiniLLM [131] proposes to adopt the standard
+white-box KD approach but replace the forward KullbackLeibler divergence (KLD) with the reverse KLD. GKD [132]
+introduces the use of on-policy data, which includes output
+sequences generated by the student model itself, to further
+distill the student model. This method focuses on aligning
+the output logits between the teacher and student models
+using these on-policy data. TED [133] presents a task-aware
+layer-wise KD method. This approach involves adding filters after each layer in both the teacher and student models,
+training these task-specific filters, and subsequently freezing the teacher model’s filters while training the student
+filters to align their output features with the corresponding teacher filters. MiniMoE [135] mitigates the capacity
+gap by utilizing a Mixture-of-Experts (MoE) model as the
+student model. DynaBERT [136] proposes to progressively
+decrease the models’ width and depth, and uses knowledge
+distillation to train the smaller models. For newly emerging
+entities, pre-trained language models (LLMs) may lack upto-date information. To address this, one solution involves
+incorporating additional retrieved texts into prompts, albeit
+at an increased inference cost. Alternatively, KPTD [137]
+suggests transferring knowledge from entity definitions into
+LLM parameters via knowledge distillation. This method
+generates a transfer set based on entity definitions and
+distills the student model to match output distributions with
+the teacher model based on these definitions.
+Black-box KD. Black-box KD refers to the knowledge distillation methods in which the structure and parameters of
+teacher models are not available. Typically, black-box KD
+only uses the final results obtained by the teacher models
+to distill the student models. In the field of LLMs, blackbox KD mainly guides the student models to learn LLMs’
+generalization ability and emergent ability, including InContext Learning (ICL) ability [45], Chain-of-Thought (CoT)
+reasoning ability [14] and Instruction Following (IF) ability [230].
+Regarding the ICL ability, Multitask-ICT [118] introduces
+in-context learning distillation to transfer the multitask few-
+
+20
+
+shot ability of Large Language Models (LLMs), leveraging
+both in-context learning and language modeling proficiency.
+MCKD [119] observes that student models distilled from incontext learned teacher models often exhibit superior performance on unseen input prompts. Building on this observation, MCKD devises a multi-stage distillation paradigm
+where the student model from previous stages is employed
+to generate distillation data for subsequent stages, enhancing the effectiveness of the distillation method.
+To distill the Chain-of-Thought (CoT) reasoning ability,
+several techniques such as Distilling Step-by-Step [120],
+SCoTD [121], CoT Prompting [122], MCC-KD [123], and
+Fine-tune-CoT [124] propose distillation methods that incorporate responses and rationales extracted from LLMs
+to train student models. Socratic CoT [125] also targets
+reasoning ability transfer to smaller models. Specifically,
+it fine-tunes a pair of student models, namely a Question
+Generation (QG) model and a Question Answering (QA)
+model. The QG model is trained to generate intermediate
+questions based on input questions, guiding the QA model
+in producing the final response. PaD [126] observes that
+faulty reasoning (i.e., correct final answer but incorrect
+reasoning steps) can be detrimental to student models. To
+address this, PaD proposes generating synthetic programs
+for reasoning problems, which can then be automatically
+checked by an additional interpreter. This approach helps in
+removing distillation data with faulty reasoning, enhancing
+the quality of the training data for student models.
+For the IF ability, several methods have been proposed
+to transfer this capability to smaller models. DISCO [128]
+introduces a technique where phrasal perturbations are generated using a LLM. These perturbations are then filtered by
+a task-specific teacher model to distill high-quality counterfactual data. LaMini-LM [129] aims to transfer instruction
+following ability by designing a diverse instruction set for
+distilling student models. Lion [130] utilizes the teacher
+model to identify difficult instructions, and generates new
+and complex instructions to distill the small model.
+5.2.5
+
+Dynamic Inference
+
+Dynamic inference involves the adaptive selection of model
+sub-structures during the inference process, conditioned
+on input data. This section focuses on early exiting techniques, which enable a LLM to halt its inference at different
+model layers depending on specific samples or tokens.
+Notably, while MoE techniques (discussed in Sec. 5.1.1)
+also adjust model structure during inference, they typically
+involve expensive pre-training cost. In contrast, early exiting techniques only require training a small module to
+determine when to conclude the inference. Some previous
+surveys [231], [232] have reviewed dynamic inference techniques for traditional language models (e.g., RNN, LSTM).
+In this paper, we categorize studies on early exiting techniques for LLMs into two main types: sample-level early
+exiting and token-level early exiting (illustrated in Fig. 13).
+Sample-level. Sample-level early exiting techniques focus
+on determining the optimal size and structure of Language
+Models (LLMs) for individual input samples. A common
+approach is to augment LLMs with additional modules after
+each layer, leveraging these modules to decide whether to
+
+Output 1
+
+Sample-level Dynamic
+Inference
+
+Input 1
+
+Input 2
+
+Output 2
+
+Token 1
+
+Prompt
+
+Token-level Dynamic
+Inference

@@ -1,0 +1,119 @@
+TAXONOMY
+
+In the aforementioned discussion, we identify key factors
+(i.e., computational cost, memory access cost and memory usage) that significantly impact the efficiency during
+
+4
+
+Prompt Pruning
+Prompt Summary
+
+Data-level
+Optimization
+(Sec. 4)
+
+Input Compression
+(Sec. 4.1)
+
+Soft Prompt-based
+Compression
+
+Output Organization
+(Sec. 4.2)
+
+Retrieval-Augmented
+Generation
+Efficient FFN Design
+Low-Complexity Attention
+
+Efficient Structure Design
+(Sec. 5.1)
+
+Efficient Attention Design
+
+Efficient Inference for Large Language Models
+
+Transformer Alternate
+
+Multi/GroupQuery Attention
+Post-Training Quantization
+
+Quantization
+Quantizationaware Training
+
+Model-level
+Optimization
+(Sec. 5)
+
+Weight Pruning
+Sparsification
+Sparse Attention
+Model Compression
+(Sec. 5.2)
+
+Structure Factorization
+Structure Optimization
+Neural Architecture Search
+White-box KD
+Knowledge Distillation
+Black-box KD
+Dynamic Inference
+Graph and Operator
+Optimization
+
+Inference Engine
+(Sec. 6.1)
+
+Offloading
+Speculative Decoding
+
+System-level
+Optimization
+(Sec. 6)
+
+Memory Management
+Batching
+Serving System
+(Sec. 6.2)
+
+Scheduling
+Distributed Systems
+
+Fig. 4. Taxonomy of efficient inference methods for Large Language Models.
+
+the LLM inference process, and further analyze three root
+causes (i.e., model size, attention operation and decoding
+approach). Many efforts have been made to optimize the
+inference efficiency from different perspectives. By carefully
+reviewing and summarizing these studies, we classify them
+into three levels, i.e., data-level optimization, model-level
+optimization and system-level optimization (as shown in
+Fig. 4):
+Optimization refers to improving the efficiency via optimizing the input prompts (i.e., input
+compression) or better organizing the output content
+(i.e., output organization). This line of optimization typically does not change the original model, thus is free
+of costly model training cost (note that a small amount
+
+• Data-level
+
+of training for auxiliary models might be required, but
+this cost can be ignored compared with the training cost
+for original LLMs).
+• Model-level Optimization refers to designing an efficient model structure (i.e., efficient structure design)
+or compressing the pre-trained models (i.e., model
+compression) in the inference process to improve its
+efficiency. This line of optimization (1) often requires
+costly pre-training or a smaller amount of fine-tuning
+cost to retain or recover the model ability, and (2) is
+typically lossy in the model performance.
+• System-level Optimization refers to optimizing the
+inference engine or the serving system. This line of optimization (1) does not involve the costly model training,
+
+5
+
+and (2) is typically lossless in model performance1 . In
+addition, we provide a brief introduction for hardware
+accelerator design in Sec. 6.3.
+
+4
+

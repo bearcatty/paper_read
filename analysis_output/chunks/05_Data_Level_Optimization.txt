@@ -1,0 +1,296 @@
+DATA - LEVEL O PTIMIZATION
+
+In the data level, prior studies can be divided into two
+categories, i.e., input compression and output organization.
+Input compression techniques directly shorten the model input to reduce the inference cost. While output organization
+techniques enable batch (parallel) inference via organizing
+the structure of output content, which can improve the
+hardware utilization and reduce the generation latency.
+4.1
+
+Input Compression
+
+In the practical application of LLMs, prompts are crucial.
+Numerous studies suggest new ways to design prompts
+effectively and show in practice that well-designed prompts
+can unleash the capabilities of LLMs. For instance, InContext Learning (ICL) [45] suggests to include multiple
+relevant examples within the prompt. This approach encourages LLMs to learn through analogy. Chain-of-Thought
+(CoT) [14] proposes to incorporate a sequence of intermediate reasoning steps within the in-context examples, which
+help LLMs to conduct complex reasoning. However, these
+prompting techniques inevitably lead to longer prompts,
+which poses a challenge because the computational cost and
+memory usage increase quadratically during the prefilling
+stage (as illustrated in Sec. 2.3).
+To address this challenge, input prompt compression [33] has been proposed to shorten prompts without
+significantly impacting the quality of answers from LLMs.
+Within this field, relevant studies are categorized into four
+groups, as depicted in Figure 5: prompt pruning, prompt
+summary, soft prompt-based compression, and retrievalaugmented generation.
+4.1.1 Prompt Pruning
+The core idea behind the prompt pruning is to remove
+unimportant tokens, sentences, or documents online from
+each input prompt based on predefined or learnable importance indicators. DYNAICL [38] proposes to dynamically
+decide the optimal number of in-context examples for a
+given input based on the computational budget via a welltrained LLM-based meta controller. Selective Context [39]
+proposes to merge tokens into units, and then applies a
+unit-level prompt pruning based on the self-information
+indicator (i.e., negative log likelihood). STDC [40] prunes
+the prompts based on the parse tree, which iteratively
+removes phrase nodes that cause the smallest performance
+drop after pruning it. PCRL [41] introduces a token-level
+pruning scheme based on reinforcement learning. The main
+idea behind PCRL is to train a policy LLM by combining
+faithfulness and compression ratio into the reward function. Faithfulness is measured as the output similarity between the compressed prompt and the original prompt.
+RECOMP [36] implements a sentence-level pruning strategy
+1. A recent study [28] shows that FlashAttention, a common-used
+system-level optimization technique, might cause the numeric deviation.
+
+to compress prompts for Retrieval-Augmented Language
+Models (RALMs). The approach involves encoding the input question and documents into latent embeddings using
+a pre-trained encoder. Then, it decides which documents
+to remove based on the similarity of their embeddings
+with the question’s embedding. LLMLingua [42] introduces
+a coarse-to-fine pruning scheme for prompt compression.
+Initially, it performs a demonstration-level pruning followed
+by token-level pruning based on perplexity. To enhance
+performance, LLMLingua proposes a budget controller that
+dynamically allocates the pruning budget across different
+parts of prompts. Additionally, it utilizes an iterative tokenlevel compression algorithm to address inaccuracies introduced by conditional independence assumptions. Furthermore, LLMLingua incorporates a distribution alignment strategy to align the output distribution of the target
+LLM with a smaller LLM used for perplexity calculation.
+LongLLMLingua [43] builds upon LLMLingua with several
+enhancements: (1) It utilizes perplexity conditioned on the
+input question as the indicator for prompt pruning. (2) It
+allocates varying pruning ratios to different demonstrations
+and reorders the demonstrations within the final prompt
+based on their indicator values. (3) It restores the original
+content based on the response. CoT-Influx [44] introduces
+a coarse-to-grained pruning method for Chain-of-Thought
+(CoT) prompts using reinforcement learning. Specifically, it
+prunes unimportant examples, followed by pruning unimportant tokens within the remaining examples.
+4.1.2
+
+Prompt Summary
+
+The core idea of prompt summary is to condense the
+original prompt into a shorter summary while preserving
+similar semantic information. These techniques also serve as
+online compression methods for prompts. In contrast to the
+aforementioned prompt pruning techniques that preserve
+the unpruned tokens unchanged, this line of methods converts the entire prompt into its summation. RECOMP [36]
+introduces an Abstractive Compressor that takes an input
+question and retrieved documents as input, and produces
+a concise summary. Specifically, it distills a lightweight
+compressor from the extreme-scale LLMs to perform the
+summary. SemanticCompression [37] proposes a semantic
+compression method. It starts by breaking down the text
+into sentences. Next, it groups sentences together by topic
+and then summarizes the sentences within each group.
+4.1.3
+
+Soft Prompt-based Compression
+
+The core idea of this kind of compression techniques is to
+design a soft prompt, significantly shorter than the original prompt, for use as input to LLMs. The soft prompt
+is defined as a sequence of learnable continuous tokens.
+Some techniques adopt offline compression for the fixed
+prefix prompt (e.g., system prompt, task-specific prompt).
+For example, PromptCompression [33] trains a soft prompt
+to emulate a predetermined system prompt. The approach
+involves adding several soft tokens before the input tokens
+and enabling these soft tokens to be adjusted during backpropagation. Following fine-tuning on the prompt dataset,
+the sequence of soft tokens serves as the soft prompt.
+Gisting [34] introduces a method to condense task-specific
+
+6
+
+Input
+Compression
+
+Prompt Pruning
+
+DYNAICL [38], Selective Context [39],
+STDC [40], PCRL [41], RECOMP [36], LLMLingua [42], LongLLMLingua [43], CoTInflux [44]
+
+Prompt Summary
+
+RECOMP [36], SemanticCompression [37]
+
+Soft Prompt-based
+Compression
+
+PromptCompression [33], Gisting [34], AutoCompressors [30], ICAE [35]
+
+Retrieval-Augmented
+Generation
+
+RAG [29], FLARE [30], REPLUG [31], SelfRAG [32]
+
+Fig. 5. Taxonomy of the input compression methods for Large Language Models.
+
+prompts into a concise set of gist tokens using prefixtuning [46]. Given that task-specific prompts differ across
+tasks, prefix-tuning is applied individually for each task.
+To enhance efficiency, Gisting further introduces a metalearning approach that predicts gist tokens for new unseen
+tasks based on the gist tokens of previous tasks.
+Other techniques adopt online compression for every
+new input prompts. For instance, AutoCompressors [30]
+train a pre-trained LM to compress the prompts into summary vectors via unsupervised learning. ICAE [35] trains
+an autoencoder to compress the original context into short
+memory slots. Specifically, ICAE employs a LoRA-adapted
+LLM as the encoder, and uses the target LLM as the decoder.
+A set of memory tokens is added before the input tokens
+and encoded into memory slots.
+4.1.4 Retrieval-Augmented Generation
+Retrieval-Augmented Generation (RAG) [29] aims to improve the quality of LLMs’ responses by incorporating external knowledge sources. RAG can be also viewed as a technique to improve the inference efficiency when handling a
+large amount of data. Instead of merging all information
+into an excessively long prompt, RAG only adds relevant
+retrieved information to the original prompt, ensuring that
+the model receives necessary information while reducing
+prompt length significantly. FLARE [30] uses predictions of
+upcoming sentences to proactively decide when and what
+information to retrieve. REPLUG [31] treats the LLM as a
+black box and augments it with a tuneable retrieval model.
+It prepends retrieved documents to the input for the frozen
+black-box LLM, and further utilizes the LLM to supervise
+the retrieval model. Self-RAG [32] enhances LLM’s quality
+and factuality through retrieval and self-reflection. It introduces reflection tokens to make the LLM controllable during
+the inference phase.
+4.2
+
+Output Organization
+
+The traditional generation process of LLMs is entirely sequential, leading to significant time consumption. Output
+organization techniques aim to (partially) parallelize generation via organizing the structure of output content.
+Skeleton-of-Thought (SoT) [47] is pioneering in this direction. The core idea behind SoT is to leverage the emerging ability of LLMs to plan the output content’s structure. Specifically, SoT consists of two main phases. In the
+first phase (i.e., skeleton phase), SoT instructs the LLM to
+
+generate a concise skeleton of the answer using a predefined ”skeleton prompt.” For instance, given a question like
+”What are the typical types of Chinese dishes?”, the output
+at this stage would be a list of dishes (e.g., noodles, hot
+pot, rice) without elaborate descriptions. Then, in the second
+phase (i.e., point-expanding phase), SoT instructs the LLM
+to expand each point in the skeleton simultaneously using
+a ”point-expanding prompt,” and then concatenates these
+expansions to form the final answer. When applied to opensource models, point-expanding can be performed through
+batch inference, which optimizes hardware utilization and
+reduces overall generation latency using the same computational resources. To mitigate the additional computation
+1. Noodles: Various noodle
+dishes, such as …
+What are the
+typical types of
+Chinese dishes?
+
+1. Noodles
+2. Hot pot
+3. Rice
+…
+
+2. Hot pot: A communal pot
+of simmering broth at the
+center of the table …
+3. Rice: Fried Rice,
+Yangzhou Fried Rice, and
+other rice-based dishes …
+…
+
+(a) The skeleton stage
+
+(b) The point-expanding stage
+
+Fig. 6. Demonstration of the inference process of SoT.
+
+overhead brought by the extra prompt (i.e., skeleton prompt
+and point-expanding prompt), SoT discusses the possibility of
+sharing the KV cache of the common prompt prefix across
+multiple points in the point expansion phase. Additionally,
+SoT uses a router model to decide whether applying SoT is
+appropriate for specific questions, aiming to limit its use to
+suitable cases. As a result, SoT achieves up to a 2.39× speedup on 12 recently released LLMs, and improves the answer
+quality for many questions by improving the diversity and
+relevance of their answer.
+SGD [48] further extends the idea of SoT by organizing
+sub-problem points into a Directed Acyclic Graph (DAG)
+and answering the logic-independent sub-problems in parallel in one turn. Similar to SoT, SGD also leverages the
+emerging ability of LLMs to generate the output structure
+by providing manually-crafted prompts along with several
+examples. SGD relaxes the strict independence assumption
+among different points to enhance the quality of answers,
+especially for math and coding problems. Compared with
+SoT, SGD prioritizes answer quality over speed. Additionally, SGD introduces an adaptive model selection approach,
+
+7
+
+assigning an optimal model size to handle each sub-problem
+based on its estimated complexity, thus further improving
+efficiency.
+APAR [49] adopts a similar idea with SoT, leveraging
+LLMs to output special control tokens (i.e., [fork]) for automatically and dynamically triggering the parallel decoding.
+To effectively exploit the inherent parallelizable structure
+within the output content and accurately generate control
+tokens, APAR fine-tunes the LLMs on carefully-designed
+data that formed in specific tree structure. As a result, APAR
+achieves an average 1.4∼2.0× speed-up on benchmarks and
+cases a negligible impact on the answer quality. Furthermore, APAR combines their decoding approach with the
+speculative decoding technique (i.e., Medusa [50]) and serving system (i.e. vLLM [51]) to further improve the inference
+latency and system throughput, respectively.
+SGLang [52] introduces a domain-specific language
+(DSL) in Python featuring primitives that flexibly facilitate LLM programming. The core idea behind SGLang is
+to analyze dependencies among various generation calls
+automatically, and perform batch inference and KV cache
+sharing based on this analysis. With this language, users can
+implement various prompting strategies easily and benefit
+from the automatic efficiency optimization of SGLang (e.g.,
+SoT [47], ToT [53]). Furthermore, SGLang introduces and
+combines several system-level compilation techniques, such
+as code movement and prefetching annotations.
+4.3
+
+Knowledge, Suggestions and Future Direction
+
+The growing demand for LLMs to handle longer inputs and
+generate longer outputs highlights the importance of the
+data-level optimization techniques. Within these techniques,
+input compression methods primarily target enhancing the
+prefilling stage by diminishing the computational and memory cost resulting from the attention operation. Additionally,
+for API-based LLMs, these methods can reduce the API cost
+associated with input tokens. In contrast, output organization methods concentrate on optimizing the decoding stage
+by alleviating the substantial memory access cost associated
+with auto-regressive decoding approach.
+As LLMs become more and more capable, there is potential to utilize them to compress the input prompts or structure the output content. Recent advancements in output
+organization methods [47], [48], [49] demonstrate the effectiveness of leveraging LLMs to organize the output content
+into independent points or a dependency graph, facilitating
+batch inference for improving generation latency. These
+methods capitalize on the inherent parallelizable structure
+within output content, enabling LLMs to perform parallel
+decoding to enhance hardware utilization and thereby reduce end-to-end generation latency.
+Recently, diverse prompting pipelines (e.g., ToT [53],
+GoT [54]) and agent frameworks [55], [56], [57] are emerging. While these innovations enhance LLMs’ capabilities,
+they also extend the length of inputs, leading to increased
+computational cost. To address this challenge, adopting
+input compression techniques to reduce input length shows
+promise as a solution. Simultaneously, these pipelines and
+frameworks naturally introduce more parallelism into output structures, offering increased potential for parallel decoding and key-value (KV) cache sharing across different
+
+decoding threads. SGLang [52] supports flexible LLM programming and offers opportunities for front-end and backend co-optimization, laying the groundwork for further
+extensions and improvements in this area. In summary,
+data-level optimization, including input compression and
+output organization techniques, would become increasingly
+necessary to enhance efficiency in the foreseeable future.
+In addition to optimizing the efficiency of existing frameworks, certain studies focus on designing more efficient
+agent frameworks directly. For example, FrugalGPT [58]
+proposes a model cascade comprising LLMs of varying
+sizes, with the inference process being halted early if the
+model reaches a sufficient level of certainty regarding the
+answer. This approach aims to achieve efficiency by leveraging a tiered model architecture and intelligent inference termination based on model confidence estimation. Compared
+with model-level dynamic inference techniques (Sec. 5.2.5),
+FrugalGPT performs dynamic inference at the pipeline level.
+
+5
+
+M ODEL - LEVEL O PTIMIZATION
+
+The model-level optimization for LLM efficient inference
+mainly concentrates on optimizing the model structure or
+data representation. Model structure optimization involves
+directly designing efficient model structure, modifying the
+original model and adjusting the inference-time architecture. In terms of data representation optimization, the model
+quantization technique is commonly employed.

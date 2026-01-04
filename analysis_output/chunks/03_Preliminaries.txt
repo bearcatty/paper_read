@@ -1,0 +1,251 @@
+P RELIMINARIES
+
+2.1
+
+Transformer-Style LLMs
+
+Language modeling, as the fundamental function of language models (LMs), involves modeling the likelihood of
+the word sequence and predicting the distribution of subsequent words. Over recent years, researchers have discovered
+that scaling up language models not only enhances their
+language modeling ability but also engenders emergent
+capabilities for tackling more intricate tasks beyond conventional NLP tasks [25]. These scaled-up language models are
+referred to as large language models (LLMs).
+The mainstream LLMs are designed based on the Transformer architecture [26]. Specifically, a typical Transformer
+
+(2)
+
+where dk is the dimension of the queries (keys). Note that
+the self-attention operation contains the matrix multiplication operation, its computation complexity is quadratic
+in the input length. Finally, the MHSA block concatenates
+the features of all the attention heads and applies a linear
+projection to them to form its output Z as Eq. 3:
+
+Z = Concat(Z1 , Z2 , ..., Zh )W O ,
+
+(3)
+
+where WO is the projection matrix. As can be seen, the
+self-attention mechanism allows the model to identify the
+importance of different input parts regardless of the distance, and thus can capture the long-range dependencies
+and complex relationships in the input sentence.
+Another important module in the Transformer block is
+the FFN. Typically, FFN is placed after the MHSA block
+and consists of two linear transformation layers with a nonlinear activation function. It receives the output features X
+from the MHSA block and processes them as Eq 4:
+
+FFN(X) = W2 σ(W1 X),
+
+2
+
+(1)
+
+(4)
+
+where W1 and W2 denote the weight matrices of the two
+linear layers, and σ(·) denotes the activation function.
+2.2
+
+Inference Process of LLMs
+
+The most popular LLMs, i.e., decoder-only LLMs, often
+adopt the auto-regressive method to generate the output
+sentence. Specifically, the auto-regressive method generates
+the tokens one by one. In each generation step, the LLM
+takes as input the whole token sequences, including the input tokens and previously generated tokens, and generates
+the next token. With the increase in sequence length, the
+time cost of the generation process grows rapidly. To address this challenge, a crucial technique, namely key-value
+
+3
+Memory
+
+Output: ['Processing'] (1*dim)
+
+Output: ['! '] (1*dim)
+
+Add & LayerNorm
+
+Add & LayerNorm
+
+FFN
+
+FFN
+FC2
+
+FC2
+
+Activation
+
+Activation
+
+FC1
+
+FC1
+
+𝑸𝑲𝑻
+
+Softmax
+𝑽
+𝒅𝒌
+where 𝑄, 𝐾, 𝑉 ∈ 𝑅𝑁×𝑑
+
+WO
+
+Self-Attention
+Q
+
+WQ
+
+K
+
+MHSA
+
+WV
+
+Softmax
+
+WO
+
+WQ
+
+K
+
+𝑸𝑲𝑻
+
+𝒅𝒌
+where 𝑄 ∈ 𝑅1×𝑑
+𝐾, 𝑉 ∈ 𝑅𝑁×𝑑
+
+Self-Attention
+Q
+
+V
+
+WK
+
+Peak
+Memory
+
+Add & LayerNorm
+
+Add & LayerNorm
+
+MHSA
+
+KV Cache
+Size
+
+V
+
+K Cache
+
+V Cache
+
+WK
+
+WV
+
+𝑽
+
+First Token
+Latency
+
+Model
+Size
+
+Per-output Token
+Latency
+Latency
+
+Input: ['I', 'like', 'natural', 'language']
+
+Input: ['I', 'like', 'natural', 'language', 'Processing']
+
+(a) The prefilling stage
+
+(b) The decoding stage
+
+Fig. 2. Demonstration of the prefilling stage (a) and decoding stage (b).
+
+(KV) cache, has been introduced to expedite the generation
+process. The KV cache technique, as its name suggests,
+involves storing and reusing previous key (K) and value (V)
+pairs within the Multi-Head Self-Attention (MHSA) block.
+This technique has been widely adopted in LLM inference
+engines and systems due to its substantial optimization
+of generation latency. Based on the above methods and
+techniques, the inference process of LLMs can be divided
+into two stages:
+• Prefilling Stage: The LLM calculates and stores the KV
+cache of the initial input tokens, and generates the first
+output token, as shown in Fig. 2(a).
+• Decoding Stage: The LLM generates the output tokens
+one by one with the KV cache, and then updates it with
+the key (K) and value (V) pairs of the newly generated
+token, as shown in Fig. 2(b).
+As shown in Fig. 3, we illustrate some critical efficiency
+indicators. As for the latency, we denote first token latency
+as the latency to generate the first output token in the
+prefilling stage, while we denote per-output token latency
+as the average latency to generate one output token in
+the decoding stage. Besides, we use generation latency
+to denote the latency to generate the whole output token
+sequences. As for the memory, we use model size to denote
+the memory to store the model weights, and use KV cache
+size to denote the memory to store the KV cache. Additionally, peak memory denotes the maximum memory usage
+during the generation process, which is approximately equal
+to the memory sum of model weights and KV cache. Apart
+from the latency and memory, throughput is also a widelyused indicator in the LLM serving system. We use token
+throughput to denote the number of generated tokens per
+second, and use request throughput to denote the number
+of completed requests per second.
+2.3
+
+Efficiency Analysis
+
+Deploying LLMs on resource-constrained scenarios while
+preserving their powerful capabilities poses a significant
+challenge for both practitioners and researchers. For instance, let’s consider to deploy a LLaMA-2-70B model,
+which contains 70 billion parameters. Storing its weights
+in FP16 format necessitates 140 GB of VRAM, requiring
+at least 6 RTX 3090Ti GPUs (each with 24 GB VRAM)
+
+Generation Latency
+
+Fig. 3. Illustration of the memory variation through time (latency) during
+one generation process. Note that we ignore the activation size in this
+figure for a simplification.
+
+or 2 NVIDIA A100 GPUs (each with 80 GB VRAM) for
+inference. As for latency, generating one token on 2 NVIDIA
+A100 GPUs requires approximately 100 milliseconds. Consequently, generating a sequence with hundreds of tokens
+requires more than 10 seconds. In addition to storage and
+latency, the efficiency indicators, such as throughput, energy
+and power consumption, also need to be considered. During
+the LLM inference process, three important factors would
+largely affect these indicators, i.e., the computational cost,
+the memory access cost and the memory usage. Yuan et
+al. [27] provide a more systematic analysis to demonstrate
+how these factors affect the inference inefficiency with a
+roofline model. In the following, we further analyze three
+root causes of inefficiency in the LLM inference process,
+focusing on the above three key factors:
+• Model Size: Mainstream LLMs typically incorporate
+billions or even trillions of parameters. For instance,
+the LLaMA-70B model comprises 70 billion parameters, while the GPT-3 model scales up to 175 billion
+parameters. This considerable model size contributes
+significantly to the elevated computational cost, memory access cost, and memory usage during the LLM
+inference process.
+• Attention Operation: As illustrated in Sec. 2.1 and
+Sec. 2.2, in the prefilling stage, the self-attention operation exhibits quadratic computational complexity in
+the input length. Consequently, as the input length
+increases, the computational cost, memory access cost,
+and memory usage of the attention operation escalate
+rapidly.
+• Decoding Approach: The auto-regressive decoding approach generates the tokens one by one. In each decoding step, all the model weights are loaded from the offchip HBM to the GPU chip, leading to a large memory
+access cost. In addition, the size of KV cache increases
+with the growth in the input length, potentially leading
+to fragmented memory and irregular memory access
+patterns.
+
+3
+
