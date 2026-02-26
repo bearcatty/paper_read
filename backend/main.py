@@ -1,8 +1,10 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException, Query, Header, Depends
 from typing import Optional, List, Dict, Any
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 import uvicorn
+import os
 import httpx
 import json
 
@@ -67,6 +69,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# --- Static Assets ---
+assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "reader-app", "public", "assets"))
+app.mount("/api/assets", StaticFiles(directory=assets_path), name="assets")
+
 @app.on_event("startup")
 def startup_event():
     init_db()
@@ -90,6 +96,37 @@ def get_paper(paper_id: str):
     paper = get_paper_service(paper_id)
     if not paper:
         raise HTTPException(status_code=404, detail="Paper not found")
+    
+    # Fix asset paths in source_html for native rendering
+    if paper.get("source_html"):
+        import re
+        html = paper["source_html"]
+        # 1. Remove <base> tags that mess up relative paths
+        html = re.sub(r'<base\s+[^>]*>', '', html)
+        
+        # Remove LaTeXML specific metadata that clutters the view
+        meta_selectors = [r'ltx_page_footer', r'ltx_page_header', r'ltx_navigation', r'ltx_sidebar']
+        for selector in meta_selectors:
+            # Matches tags with the class, including nested content
+            # We use a broad match for div/header/footer/nav tags with these classes
+            pattern = rf'<(div|header|footer|nav)\s+[^>]*class=["\'][^"\']*{selector}[^"\']*["\'][^>]*>.*?</\1>'
+            html = re.sub(pattern, '', html, flags=re.DOTALL | re.IGNORECASE)
+            
+        # 2. Match src="assets/...". ArXiv processor saves to assets/paper_id/filename
+        # We want to point to /api/assets/paper_id/filename
+        # Logic: Ensure it starts with /api/ if it doesn't already, but only for assets/ matches
+        html = re.sub(r'src=["\']assets/([^"\']+)["\']', rf'src="/api/assets/\1"', html)
+        html = re.sub(r'href=["\']assets/([^"\']+)["\']', rf'href="/api/assets/\1"', html)
+        
+        # Handle cases where it was already prefixed with /api/ (to avoid double prefixing)
+        html = html.replace('/api//api/', '/api/')
+            
+        # 3. Handle relative arxiv static paths
+        html = html.replace('href="/static/', 'href="https://arxiv.org/static/')
+        html = html.replace('src="/static/', 'src="https://arxiv.org/static/')
+        
+        paper["source_html"] = html
+        
     return paper
 
 @app.post("/api/upload")

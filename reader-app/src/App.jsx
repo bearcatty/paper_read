@@ -24,7 +24,8 @@ const ChunkPair = React.memo(({
   chunk, translation, importance, communityImpact, paperId, onRate,
   isHovered, onMouseEnter, onMouseLeave, onMouseUp, 
   sectionAnnots, assets, references, onDeleteAnnotation, onImageClick,
-  activeAnnotationId, setActiveAnnotationId, setIsSidebarOpen
+  activeAnnotationId, setActiveAnnotationId, setIsActionPanelOpen,
+  readingMode
 }) => {
   const impLevel = importance || 1;
   const importanceClass = `importance-level-${impLevel}`;
@@ -143,7 +144,12 @@ const ChunkPair = React.memo(({
            <div key={`asset-${segmentIdx}`} className="inline-asset">
              {type === 'image' && (
                <div className="asset-image">
-                 <img src={`/${asset.content}`} alt="Figure" onClick={() => onImageClick(`/${asset.content}`)} style={{ cursor: 'zoom-in' }} />
+                 <img 
+                  src={asset.content.startsWith('api/') || asset.content.startsWith('/api/') ? (asset.content.startsWith('/') ? asset.content : '/' + asset.content) : `/api/${asset.content}`} 
+                  alt="Figure" 
+                  onClick={() => onImageClick(asset.content.startsWith('api/') || asset.content.startsWith('/api/') ? (asset.content.startsWith('/') ? asset.content : '/' + asset.content) : `/api/${asset.content}`)} 
+                  style={{ cursor: 'zoom-in' }} 
+                />
                  <p className="asset-caption">Figure {index + 1}</p>
                </div>
              )}
@@ -185,7 +191,7 @@ const ChunkPair = React.memo(({
                     e.stopPropagation();
                     if (annotId) {
                       setActiveAnnotationId(annotId);
-                      setIsSidebarOpen(true);
+                      setIsActionPanelOpen(true);
                       // Scroll to sidebar card (handled by useLayoutEffect or similar if needed)
                       setTimeout(() => {
                         const card = document.getElementById(`annot-card-${annotId}`);
@@ -220,7 +226,7 @@ const ChunkPair = React.memo(({
 
   return (
     <div 
-      className={`chunk-pair ${importanceClass} ${isHighValue ? 'community-high-value' : ''} ${isHovered ? 'highlighted' : ''}`}
+      className={`chunk-pair ${importanceClass} ${isHighValue ? 'community-high-value' : ''} ${isHovered ? 'highlighted' : ''} ${readingMode === 'bilingual' ? 'bilingual-mode' : `reading-${readingMode}`}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onMouseUp={onMouseUp}
@@ -279,7 +285,6 @@ function App() {
   const [arxivUrl, setArXivUrl] = useState('');
 
   // Sidebar and Annotation UI States
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeAnnotationId, setActiveAnnotationId] = useState(null);
   const [isIngestingArXiv, setIsIngestingArXiv] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
@@ -299,6 +304,9 @@ function App() {
   const [showNewCollectionModal, setShowNewCollectionModal] = useState(false);
   const [newCollectionName, setNewCollectionName] = useState('');
   const [useNativeHtml, setUseNativeHtml] = useState(true);
+  const [activeView, setActiveView] = useState('paper'); // 'paper' or 'overview'
+  const [readingMode, setReadingMode] = useState('source'); // 'source', 'translation', 'bilingual'
+  const [isActionPanelOpen, setIsActionPanelOpen] = useState(true);
   const [collectionToDelete, setCollectionToDelete] = useState(null);
   const [tags, setTags] = useState([]);
   const [selectedTagId, setSelectedTagId] = useState(null);
@@ -324,6 +332,7 @@ function App() {
   const [showSummaryModal, setShowSummaryModal] = useState(false);
   const eventSources = useRef({});
   const readerRef = useRef(null);
+  const chatEndRef = useRef(null);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -366,6 +375,48 @@ function App() {
   useEffect(() => {
     fetchConfiguredModel();
   }, []);
+
+  // MathJax integration for Native View
+  useEffect(() => {
+    if (useNativeHtml && activeView === 'paper' && currentPaper?.source_html) {
+      if (!window.MathJax) {
+        window.MathJax = {
+          tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            processEscapes: true
+          },
+          options: {
+            ignoreHtmlClass: 'tex2jax_ignore',
+            processHtmlClass: 'tex2jax_process'
+          },
+          startup: {
+            typeset: false // We will handle typesetting manually
+          }
+        };
+        const script = document.createElement('script');
+        script.id = 'mathjax-script';
+        script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
+        script.async = true;
+        document.head.appendChild(script);
+        
+        script.onload = () => {
+          setTimeout(() => {
+            if (window.MathJax?.typesetPromise) {
+              window.MathJax.typesetPromise(['.native-html-content']).catch(err => console.warn('MathJax initial typeset failed:', err));
+            }
+          }, 300);
+        };
+      } else {
+        // Already loaded, just typeset the new content
+        setTimeout(() => {
+          if (window.MathJax?.typesetPromise) {
+            window.MathJax.typesetPromise(['.native-html-content']).catch(err => console.warn('MathJax update typeset failed:', err));
+          }
+        }, 300);
+      }
+    }
+  }, [useNativeHtml, activeView, currentPaper?.source_html]);
 
   const fetchDashboardData = async () => {
     try {
@@ -2341,7 +2392,7 @@ function App() {
 
   // Reader View
   return (
-    <div className={`app-container ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${isFocusMode ? 'focus-mode' : ''}`}>
+    <div className={`app-reader-grid ${isSidebarCollapsed ? 'left-collapsed' : ''} ${!isActionPanelOpen ? 'right-collapsed' : ''} ${isFocusMode ? 'focus-mode' : ''}`}>
       {selectedImage && (
         <div className="image-modal-overlay" onClick={() => setSelectedImage(null)}>
           <div className="image-modal-content" onClick={e => e.stopPropagation()}>
@@ -2350,19 +2401,24 @@ function App() {
           </div>
         </div>
       )}
-      <aside className="sidebar">
+      {/* --- COLUMN 1: NAVIGATION --- */}
+      <aside className="sidebar-nav">
         <div className="sidebar-header" onClick={backToLibrary}>
-          <span>← Back to Library</span>
+          <span>← Library</span>
         </div>
-        <h1>Paper Reader AI</h1>
         
+        <div className="sidebar-metadata">
+          <div className="metadata-title">{currentPaper.title}</div>
+          <div className="metadata-author">{currentPaper.author || 'Unknown Author'}</div>
+        </div>
+
         <div className="sidebar-actions">
           <button 
             className={`translate-all-btn ${isTranslatingAll ? 'running' : ''}`}
             onClick={handleTranslateAll}
             disabled={isTranslatingAll}
           >
-            {isTranslatingAll ? `Translating ${overallProgress}%` : 'Translate All Sections'}
+            {isTranslatingAll ? `Translating ${overallProgress}%` : 'Translate All'}
           </button>
         </div>
 
@@ -2381,7 +2437,7 @@ function App() {
                 className={`nav-item ${activeTab === section.id ? 'active' : ''} importance-level-${sectionImport} ${commImport > 2 ? 'comm-hot' : ''}`}
                 onClick={() => handleNavClick(section.id)}
               >
-                <div style={{ fontWeight: 'bold' }}>{formatSectionName(section.section_name)}</div>
+                <div className="nav-item-text">{formatSectionName(section.section_name)}</div>
                 {commImport > 0 && (
                   <div className="comm-intensity-wrapper">
                     <div className="comm-intensity-bar" style={{ width: `${(commImport / 3) * 100}%` }}></div>
@@ -2393,57 +2449,89 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-content">
-        <header className="header">
+      {/* --- COLUMN 2: PRIMARY CONTENT --- */}
+      <main className="content-primary">
+        <header className="primary-header">
           <div className="header-left">
             <button 
-              className="sidebar-toggle" 
+              className="panel-toggle" 
               onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-              title={isSidebarCollapsed ? "Show Sidebar" : "Hide Sidebar"}
             >
-              {isSidebarCollapsed ? '☰' : '◀'}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
             </button>
-            <div className="paper-title-header">{currentPaper.title}</div>
-            <button 
-              className={`action-btn-outline ${deepSummary ? 'has-summary' : ''}`}
-              onClick={handleViewDeepSummary}
-              disabled={isGeneratingSummary}
-              title="Generate Deep AI Summary"
-              style={{ marginLeft: '1rem', border: '1px solid var(--accent-blue)', color: 'var(--accent-blue)', display: 'flex', alignItems: 'center', gap: '6px' }}
-            >
-              {isGeneratingSummary ? <div className="spinner-tiny" /> : '✨'} 
-              {deepSummary ? 'View Deep Summary' : 'Deep Summary'}
-            </button>
+            
+            <nav className="tab-nav">
+              <button 
+                className={`tab-btn ${activeView === 'paper' ? 'active' : ''}`}
+                onClick={() => setActiveView('paper')}
+              >
+                Document
+              </button>
+              <button 
+                className={`tab-btn ${activeView === 'overview' ? 'active' : ''}`}
+                onClick={() => setActiveView('overview')}
+              >
+                Overview
+              </button>
+            </nav>
           </div>
+
           <div className="header-right">
-            {currentPaper.source_html && (
+            {activeView === 'paper' && (
+              <div className="reading-mode-selector">
+                <button 
+                  className={`mode-btn ${readingMode === 'source' ? 'active' : ''}`}
+                  onClick={() => setReadingMode('source')}
+                  title="English Source Only"
+                >
+                  EN
+                </button>
+                <button 
+                  className={`mode-btn ${readingMode === 'translation' ? 'active' : ''}`}
+                  onClick={() => setReadingMode('translation')}
+                  title="Chinese Translation Only"
+                >
+                  ZH
+                </button>
+                <button 
+                  className={`mode-btn ${readingMode === 'bilingual' ? 'active' : ''}`}
+                  onClick={() => setReadingMode('bilingual')}
+                  title="Interleaved Bilingual Mode"
+                >
+                  双语
+                </button>
+              </div>
+            )}
+            {currentPaper.source_html && activeView === 'paper' && (
               <button 
                 className={`action-btn-outline ${useNativeHtml ? 'active' : ''}`}
                 onClick={() => setUseNativeHtml(!useNativeHtml)}
-                title="Toggle between Native ArXiv Layout and AI-Readable View"
-                style={{ marginLeft: '1rem', background: useNativeHtml ? 'var(--accent-blue)' : 'transparent', color: useNativeHtml ? 'white' : 'var(--accent-blue)' }}
+                title="Toggle Native ArXiv Layout"
               >
-                📜 Native Layout
+                📜 Native
               </button>
             )}
             <button 
               className={`action-btn-outline ${showHighValueOnly ? 'active' : ''}`}
               onClick={() => setShowHighValueOnly(!showHighValueOnly)}
-              title="Highlight only community-verified high-value content"
+              title="Community Heatmap"
             >
               🔥 Heatmap
             </button>
             <button 
               className="action-btn-outline" 
               onClick={() => setIsFocusMode(true)}
-              title="Enter Focus Mode (Full Screen)"
+              title="Focus Mode"
             >
-              ⛶ Focus Mode
+              ⛶
             </button>
-            <div className="llm-status">
-              <span className="status-dot"></span>
-              Using Local: {configuredModel}
-            </div>
+            <button 
+              className={`panel-toggle ${!isActionPanelOpen ? 'collapsed' : ''}`} 
+              onClick={() => setIsActionPanelOpen(!isActionPanelOpen)}
+              title={isActionPanelOpen ? "Hide Action Panel" : "Show Action Panel"}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+            </button>
           </div>
         </header>
 
@@ -2464,152 +2552,220 @@ function App() {
           </button>
         )}
 
-        <div className="main-layout">
-          <div className={`reader-container ${showHighValueOnly ? 'heatmap-active' : ''}`} ref={readerRef}>
-            {currentPaper.source_html && useNativeHtml ? (
-              <div 
-                className="native-html-content"
-                dangerouslySetInnerHTML={{ __html: currentPaper.source_html }}
-                onMouseUp={(e) => handleMouseUp(e, 'native')}
-                onClick={(e) => {
-                  // Basic interception for citations/references if needed
-                  const cite = e.target.closest('.ltx_cite');
-                  if (cite) {
-                    const href = cite.getAttribute('hash'); // LaTeXML often uses hash or href
-                    if (href) {
-                      const target = document.getElementById(href.replace('#', ''));
-                      if (target) target.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }
-                }}
-              />
-            ) : (
-              currentPaper.sections.map((section) => {
-                const sectionId = section.id;
-                return (
-                  <section key={sectionId} id={`section-${sectionId}`} className="section-card">
-                    <div className="section-header">
-                      <h2 style={{ color: 'var(--accent-blue)', margin: 0 }}>{formatSectionName(section.section_name)}</h2>
-                      <div className="translation-controls">
-                        {!activeTranslations.has(sectionId) && (!translations[sectionId] || Object.keys(translations[sectionId]).length === 0) && (
-                          <button className="translate-btn" onClick={() => handleTranslate(sectionId, section.content)}>Translate Real-time</button>
-                        )}
-                        {activeTranslations.has(sectionId) && (
-                          <div className="active-controls">
-                            {translationTasks[sectionId]?.status === 'paused' ? (
-                              <button className="control-btn resume-btn" onClick={() => handleResume(sectionId)}>Resume</button>
-                            ) : (
-                              <button className="control-btn pause-btn" onClick={() => handlePause(sectionId)}>Pause</button>
-                            )}
-                            <button className="control-btn abort-btn" onClick={() => handleAbort(sectionId)}>Abort</button>
-                            <span className={`translating-indicator ${translationTasks[sectionId]?.status === 'paused' ? 'paused' : ''}`}>
-                              <span className={`status-dot ${translationTasks[sectionId]?.status === 'paused' ? 'paused' : 'active'}`}></span>
-                              {translationTasks[sectionId]?.status === 'paused' ? 'Paused' : <span className="loading-dots">Translating</span>}
-                            </span>
-                          </div>
-                        )}
-                        {!activeTranslations.has(sectionId) && translations[sectionId] && Object.keys(translations[sectionId]).length > 0 && (
-                          <button 
-                              className="translate-btn secondary"
-                              onClick={() => handleTranslate(sectionId, section.content, true)}
-                            >
-                              Re-translate
-                            </button>
-                        )}
-                      </div>
-                      {translationErrors[section.id] && (
-                        <div style={{ color: '#ff6b6b', marginTop: '5px', fontSize: '0.9rem' }}>
-                          ⚠️ {translationErrors[section.id]}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="chunk-list">
-                      {section.chunks.map((chunk, idx) => (
-                        <ChunkPair 
-                          key={chunk.id}
-                          chunk={chunk}
-                          translation={translations[section.id]?.[idx]}
-                          importance={importances[`${section.id}_chunk_${idx}`] || chunk.importance}
-                          communityImpact={importanceHeatmap[section.id] || importanceHeatmap[chunk.content_hash]}
-                          paperId={currentPaper.id}
-                          onRate={(imp) => handleRateImportance(currentPaper.id, section.id, chunk.content_hash, imp)}
-                          isHovered={hoveredChunk?.sectionId === section.id && hoveredChunk?.index === idx}
-                          onMouseEnter={() => setHoveredChunk({ sectionId: section.id, index: idx })}
-                          onMouseLeave={() => setHoveredChunk(null)}
-                          onMouseUp={(e) => handleMouseUp(e, sectionId)}
-                          sectionAnnots={annotations.filter(a => a.section_id === sectionId)}
-                          assets={section.assets}
-                          references={currentPaper?.references}
-                          onDeleteAnnotation={handleDeleteAnnotation}
-                          onImageClick={setSelectedImage}
-                          activeAnnotationId={activeAnnotationId}
-                          setActiveAnnotationId={setActiveAnnotationId}
-                          setIsSidebarOpen={setIsSidebarOpen}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                );
-              })
-            )}
-          </div>
-
-          <aside className={`annotation-sidebar ${!isSidebarOpen ? 'collapsed' : ''}`}>
-            <div className="sidebar-header">
-              <h3>Annotations ({annotations.length})</h3>
-              <button className="close-sidebar-btn" onClick={() => setIsSidebarOpen(false)}>✕</button>
-            </div>
-            <div className="sidebar-content">
-              {annotations.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-dim)' }}>
-                  No annotations yet. Select text to add one.
-                </div>
-              ) : (
-                annotations.map(annot => (
-                  <div 
-                    key={annot.id} 
-                    id={`annot-card-${annot.id}`}
-                    className={`annotation-card ${activeAnnotationId === annot.id ? 'active' : ''}`}
-                    style={{ 
-                      borderLeft: `4px solid ${annot.color || '#ffeb3b'}`,
-                      boxShadow: activeAnnotationId === annot.id ? `0 0 10px ${annot.color}33` : 'none'
-                    }}
-                    onClick={() => {
-                      setActiveAnnotationId(annot.id);
-                      const element = document.querySelector(`mark[data-annot-id="${annot.id}"]`);
-                      if (element) {
-                        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        <div className="scroll-viewport" ref={readerRef}>
+          {activeView === 'paper' ? (
+            <div className={`reader-surface ${showHighValueOnly ? 'heatmap-active' : ''}`}>
+              {currentPaper.source_html && useNativeHtml ? (
+                <div 
+                  className="native-html-content"
+                  dangerouslySetInnerHTML={{ __html: currentPaper.source_html }}
+                  onMouseUp={(e) => handleMouseUp(e, 'native')}
+                  onClick={(e) => {
+                    const cite = e.target.closest('.ltx_cite');
+                    if (cite) {
+                      const href = cite.getAttribute('hash');
+                      if (href) {
+                        const target = document.getElementById(href.replace('#', ''));
+                        if (target) target.scrollIntoView({ behavior: 'smooth' });
                       }
-                    }}
-                  >
-                    <div className="card-ref-text">"{annot.text}"</div>
-                    <div className="card-comment">{annot.comment || 'No comment added.'}</div>
-                    <div className="card-footer">
-                      <span>{annot.author} • {formatTime(annot.created_at)}</span>
-                      <button className="delete-annot-btn" style={{ width: 'auto', margin: 0, padding: '2px 8px', background: 'rgba(255, 68, 68, 0.1)', color: '#ff4444', border: '1px solid rgba(255, 68, 68, 0.2)', borderRadius: '4px' }} onClick={(e) => { e.stopPropagation(); handleDeleteAnnotation(annot.id); }}>Delete</button>
-                    </div>
-                  </div>
-                ))
+                    }
+                  }}
+                />
+              ) : (
+                currentPaper.sections.map((section) => {
+                  const sectionId = section.id;
+                  return (
+                    <section key={sectionId} id={`section-${sectionId}`} className="section-card">
+                      <div className="section-header">
+                        <h2>{formatSectionName(section.section_name)}</h2>
+                        <div className="translation-controls">
+                          {!activeTranslations.has(sectionId) && (!translations[sectionId] || Object.keys(translations[sectionId]).length === 0) && (
+                            <button className="translate-btn" onClick={() => handleTranslate(sectionId, section.content)}>Translate</button>
+                          )}
+                          {activeTranslations.has(sectionId) && (
+                            <div className="active-controls">
+                              <button className="control-btn" onClick={() => (translationTasks[sectionId]?.status === 'paused' ? handleResume(sectionId) : handlePause(sectionId))}>
+                                {translationTasks[sectionId]?.status === 'paused' ? '▶' : '⏸'}
+                              </button>
+                              <button className="control-btn abort-btn" onClick={() => handleAbort(sectionId)}>✕</button>
+                              <span className="translating-indicator">
+                                <span className={`status-dot ${translationTasks[sectionId]?.status === 'paused' ? 'paused' : 'active'}`}></span>
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="chunk-list">
+                        {section.chunks.map((chunk, idx) => (
+                          <ChunkPair 
+                            key={chunk.id}
+                            chunk={chunk}
+                            translation={translations[section.id]?.[idx]}
+                            importance={importances[`${section.id}_chunk_${idx}`] || chunk.importance}
+                            communityImpact={importanceHeatmap[section.id] || importanceHeatmap[chunk.content_hash]}
+                            paperId={currentPaper.id}
+                            onRate={(imp) => handleRateImportance(currentPaper.id, section.id, chunk.content_hash, imp)}
+                            isHovered={hoveredChunk?.sectionId === section.id && hoveredChunk?.index === idx}
+                            onMouseEnter={() => setHoveredChunk({ sectionId: section.id, index: idx })}
+                            onMouseLeave={() => setHoveredChunk(null)}
+                            onMouseUp={(e) => handleMouseUp(e, sectionId)}
+                            sectionAnnots={annotations.filter(a => a.section_id === sectionId)}
+                            assets={section.assets}
+                            references={currentPaper?.references}
+                            onDeleteAnnotation={handleDeleteAnnotation}
+                            onImageClick={setSelectedImage}
+                            activeAnnotationId={activeAnnotationId}
+                            setActiveAnnotationId={setActiveAnnotationId}
+                            setIsActionPanelOpen={setIsActionPanelOpen}
+                            readingMode={readingMode}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })
               )}
             </div>
-          </aside>
+          ) : (
+            <div className="overview-blog-surface">
+              {deepSummary ? (
+                <div className="blog-content">
+                  <header className="blog-header">
+                    <div className="blog-badge">{deepSummary.type?.toUpperCase() || 'RESEARCH SUMMARY'}</div>
+                    <h1>Research Overview: {currentPaper.title}</h1>
+                    <div className="blog-meta">AI-Generated Deep Analysis • {new Date().toLocaleDateString()}</div>
+                  </header>
+
+                  <section className="blog-section">
+                    <h3>Core Abstract</h3>
+                    <p className="blog-p">{deepSummary.abstract_summary || 'No abstract available.'}</p>
+                  </section>
+
+                  <section className="blog-section">
+                    <h3>Key Contributions</h3>
+                    <ul className="blog-list">
+                      {deepSummary.key_contributions?.map((c, i) => <li key={i}>{c}</li>)}
+                    </ul>
+                  </section>
+
+                  {deepSummary.comparison_table && (
+                     <section className="blog-section">
+                        <h3>Systematic Comparison</h3>
+                        <div className="blog-table-wrapper">
+                          <ReactMarkdown remarkPlugins={[remarkGfm]}>{deepSummary.comparison_table}</ReactMarkdown>
+                        </div>
+                     </section>
+                  )}
+
+                  <section className="blog-section">
+                    <h3>Why it Matters</h3>
+                    <p className="blog-p">{deepSummary.worth_reproducing}</p>
+                  </section>
+
+                  <div className="blog-footer">
+                    <button className="btn-primary" onClick={() => handleGenerateDeepSummary(true)}>Regenerate Analysis</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="empty-overview">
+                  <div className="empty-icon">✨</div>
+                  <h2>Deep Analysis Not Generated</h2>
+                  <p>Let AI analyze the structural contributions and create a blog-style overview of this paper.</p>
+                  <button className="btn-primary" onClick={() => handleGenerateDeepSummary()}>Generate Overview</button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </main>
 
-      {!isSidebarOpen && annotations.length > 0 && (
-        <button className="sidebar-toggle-btn" onClick={() => setIsSidebarOpen(true)}>
-          Annotations ({annotations.length})
-        </button>
-      )}
+      {/* --- COLUMN 3: AI & ANNOTATIONS --- */}
+      <aside className="action-panel">
+        <header className="panel-header">
+          <div className="panel-tabs">
+            <button 
+              className={`panel-tab-btn ${!activeAnnotationId ? 'active' : ''}`}
+              onClick={() => setActiveAnnotationId(null)}
+            >
+              Assistant
+            </button>
+            <button 
+              className={`panel-tab-btn ${activeAnnotationId ? 'active' : ''}`}
+              onClick={() => {
+                setIsActionPanelOpen(true);
+                if (!activeAnnotationId) setActiveAnnotationId('list');
+              }}
+            >
+              Notes ({annotations.length})
+            </button>
+          </div>
+        </header>
 
-      <button className="chat-trigger" onClick={() => setIsChatOpen(!isChatOpen)} aria-label="Toggle chat">
-        {isChatOpen ? '✕' : '💬'}
-      </button>
-
-      <div className={`chat-bubble ${isChatOpen ? 'open' : ''}`}>
-        {/* ... existing chat content ... */}
-      </div>
+        <div className="panel-scroll-content">
+          {activeAnnotationId ? (
+            <div className="notes-container">
+              {annotations.map(annot => (
+                <div 
+                  key={annot.id} 
+                  id={`annot-card-${annot.id}`}
+                  className={`annotation-card ${activeAnnotationId === annot.id ? 'active' : ''}`}
+                  style={{ borderLeftColor: annot.color || '#ffeb3b'}}
+                  onClick={() => {
+                    setActiveAnnotationId(annot.id);
+                    const element = document.querySelector(`mark[data-annot-id="${annot.id}"]`);
+                    element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                >
+                  <div className="card-ref-text">"{annot.text}"</div>
+                  <div className="card-comment">{annot.comment}</div>
+                  <div className="card-footer">
+                    <span>{annot.author} • {formatTime(annot.created_at)}</span>
+                    <button className="text-del-btn" onClick={(e) => { e.stopPropagation(); handleDeleteAnnotation(annot.id); }}>Delete</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="ai-chat-embedded">
+              <div className="chat-messages">
+                {chatMessages.length === 0 && (
+                  <div className="chat-welcome">
+                    <div className="bot-avatar">🤖</div>
+                    <p>I'm your assistant for this paper. Highlight text to ask questions or type below.</p>
+                  </div>
+                )}
+                {chatMessages.map((msg, i) => (
+                  <div key={i} className={`message ${msg.role}`}>
+                    <div className="message-content">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                    </div>
+                  </div>
+                ))}
+                {isTyping && <div className="message assistant typing">Thinking...</div>}
+                <div ref={chatEndRef} />
+              </div>
+              
+              <div className="chat-input-area">
+                <textarea 
+                  placeholder="Ask a question..." 
+                  value={userInput}
+                  onChange={e => setUserInput(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage();
+                    }
+                  }}
+                />
+                <button onClick={handleSendMessage} disabled={!userInput.trim() || isTyping}>
+                  Send
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
 
       {selection && (
         <div 

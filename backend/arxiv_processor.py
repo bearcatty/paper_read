@@ -84,22 +84,20 @@ async def parse_arxiv_html(html_content: str, arxiv_id: str):
             content = " ".join([s.text.strip() for s in item.find_all('span', class_='ltx_bibblock')])
             references.append({"key": ref_key, "content": content})
 
-    yield {"status": "Transforming Math to LaTeX..."}
-    # --- Global Math Transformation ---
-    # Find all math elements and replace them with LaTeX delimiters throughout the soup
-    # This ensures math is preserved in paragraphs, tables, and figures.
-    for math_elem in soup.find_all(['math', 'span'], class_=lambda x: x and 'ltx_Math' in x):
+    yield {"status": "Transforming Math for Extraction..."}
+    # We clone the soup for text extraction so the original soup (for source_html) remains intact
+    extract_soup = BeautifulSoup(str(soup), 'html.parser')
+    
+    # --- Global Math Transformation for extraction_soup ---
+    for math_elem in extract_soup.find_all(['math', 'span'], class_=lambda x: x and 'ltx_Math' in x):
         in_table = any(p.name == 'table' for p in math_elem.parents)
         annotation = math_elem.find('annotation', attrs={'encoding': 'application/x-tex'})
         if annotation:
             is_display = 'ltx_displaymath' in math_elem.get('class', []) or math_elem.get('display') == 'block'
             latex = annotation.get_text().strip()
-            # Clean up LaTeX: remove \@, handle common ltx artifacts
             latex = latex.replace(r'\@', '').replace(r'\ ', ' ')
             
             if in_table:
-                # Markdown tables don't support multiline/block math well.
-                # Use inline math with \displaystyle for "block-like" rendering.
                 if is_display:
                     math_elem.replace_with(f" $\displaystyle {latex}$ ")
                 else:
@@ -114,15 +112,18 @@ async def parse_arxiv_html(html_content: str, arxiv_id: str):
             if alt:
                 math_elem.replace_with(f" ${alt}$ ")
 
-    # --- Structural Extraction ---
+    # --- Structural Extraction using extract_soup ---
     yield {"status": "Extracting Sections and Assets..."}
-    content_container = soup.find('article') or soup.find('div', class_='ltx_page_main') or soup
+    content_container = extract_soup.find('article') or extract_soup.find('div', class_='ltx_page_main') or extract_soup
     
-    # We update the image sources in the soup so the source_html we return has local paths
+    # Update image sources in the ORIGINAL soup for source_html
+    # Also remove base tags in the ORIGINAL soup
+    for base in soup.find_all('base'):
+        base.decompose()
+
     for img in soup.find_all('img'):
         src = img.get('src')
-        if src and not src.startswith('data:') and not src.startswith('assets/'):
-            # This is a bit redundant with the section loop but ensures the source_html is correct
+        if src and not src.startswith('data:') and not src.startswith('/api/assets/'):
             local_path = download_asset(base_url, src, paper_id)
             if local_path:
                 img['src'] = local_path
@@ -168,7 +169,7 @@ async def parse_arxiv_html(html_content: str, arxiv_id: str):
                 if img_tag:
                     src = img_tag.get('src')
                     # Note: src is already updated to local_path if successful above
-                    if src and (src.startswith('assets/') or src.startswith('static/')):
+                    if src and (src.startswith('/api/assets/') or src.startswith('static/')):
                         current_sec['assets'].append({"type": "image", "content": src})
                         current_sec['content'] += f"\n\n[[IMAGE:{asset_idx}]]\n\n"
                     else:
